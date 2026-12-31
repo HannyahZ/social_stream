@@ -617,6 +617,8 @@
     "popup-username-colors": "ألوان أسماء المستخدمين",
     "memberLLMonly": "الرد على الأعضاء فقط",
     "customAIDisableThinking": "إيقاف التفكير",
+    "chatbotTwitchStreamInfo": "إخبار البوت بعنوان بثي وفئته على Twitch",
+    "chatbotTwitchChannel": "قناة Twitch للعنوان والفئة",
     "popup-hide-category-tag": "إخفاء وسم الفئة",
     "response-rate-limit-label": "حد معدل الردود لكل علامة تبويب / مصدر",
     "ticker-crawl-speed-label": "سرعة التمرير (بكسل/ثانية)",

@@ -616,6 +616,8 @@
     "popup-username-colors": "Kullanıcı adı renkleri",
     "memberLLMonly": "Yalnızca üyelere yanıt ver",
     "customAIDisableThinking": "Düşünmeyi kapat",
+    "chatbotTwitchStreamInfo": "Bota Twitch başlığımı ve kategorimi bildir",
+    "chatbotTwitchChannel": "Başlık ve kategori için Twitch kanalı",
     "popup-hide-category-tag": "Kategori etiketini gizle",
     "response-rate-limit-label": "Sekme / kaynak başına yanıt hızı sınırı",
     "ticker-crawl-speed-label": "Kayan yazı hızı (piksel/sn)",

@@ -239,6 +239,16 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "chat_bot",
     description: "Include timestamp in chat history (toLocaleString)."
   },
+  "chatbotTwitchChannel": {
+    type: "text",
+    category: "chat_bot",
+    description: "Twitch channel whose title and category are sent to the chat bot. Leave blank to use the open Twitch chat source."
+  },
+  "chatbotTwitchStreamInfo": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Send the Twitch channel's current title and category with chat bot requests, checked every 5 minutes. Off by default."
+  },
   "chatgptApiKey": {
     type: "text",
     category: "configure_llm_api",

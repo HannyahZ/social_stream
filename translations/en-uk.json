@@ -602,6 +602,8 @@
     "popup-username-colors": "Username colours",
     "memberLLMonly": "Reply to members only",
     "customAIDisableThinking": "Turn off thinking",
+    "chatbotTwitchStreamInfo": "Tell the bot my Twitch title and category",
+    "chatbotTwitchChannel": "Twitch channel for title and category",
     "popup-hide-category-tag": "Hide category tag",
     "response-rate-limit-label": "Rate limit for responses per tab / source",
     "ticker-crawl-speed-label": "Crawl speed (px/sec)",

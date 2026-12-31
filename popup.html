@@ -11232,6 +11232,17 @@ details.wrapper[open] > .collapsible-text {
 									</label>
 									🤖↩️ Allow replies to host reflections
 								</div>
+								<div class="popup-toggle-row" title="Send your Twitch channel's current title and category with every chat bot request. Checked every 5 minutes through decapi.me, with no sign-in." data-keywords="ai chatbot twitch stream title game category info">
+									<label class="switch">
+										<input type="checkbox" id="chatbotTwitchStreamInfo" data-setting="chatbotTwitchStreamInfo" />
+										<span class="slider round"></span>
+									</label>
+									<label for="chatbotTwitchStreamInfo"><span class="popup-control-icon" aria-hidden="true">🎮</span><span data-translate="chatbotTwitchStreamInfo">Tell the bot my Twitch title and category</span></label>
+								</div>
+								<div class="textInputContainer" style="width: 95%;" title="Leave blank to use your open Twitch chat source.">
+									<input type="text" id="chatbotTwitchChannel" class="textInput" autocomplete="off" placeholder="Blank uses your open Twitch source" data-textsetting="chatbotTwitchChannel" />
+									<label for="chatbotTwitchChannel"><span class="popup-control-icon" aria-hidden="true">📡</span><span data-translate="chatbotTwitchChannel">Twitch channel for title and category</span></label>
+								</div>
 								<!-- <div style="display: inline-block;" title="Text to speech bot messages">
 									<label class="switch">
 										<input type="checkbox" id="ollamatts" data-setting="ollamatts" />

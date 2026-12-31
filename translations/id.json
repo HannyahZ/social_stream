@@ -617,6 +617,8 @@
     "popup-username-colors": "Warna nama pengguna",
     "memberLLMonly": "Balas hanya untuk anggota tertentu",
     "customAIDisableThinking": "Matikan proses berpikir",
+    "chatbotTwitchStreamInfo": "Beri tahu bot judul dan kategori Twitch saya",
+    "chatbotTwitchChannel": "Kanal Twitch untuk judul dan kategori",
     "popup-hide-category-tag": "Menyembunyikan tag kategori",
     "response-rate-limit-label": "Batas rate untuk respon per tab / sumber",
     "ticker-crawl-speed-label": "Kecepatan crawl (px / sec)",

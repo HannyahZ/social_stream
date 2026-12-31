@@ -191,7 +191,7 @@ Category key: `configure_llm_api`. Settings: 37.
 
 ## Chat bot
 
-Category key: `chat_bot`. Settings: 16.
+Category key: `chat_bot`. Settings: 18.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -202,6 +202,8 @@ Category key: `chat_bot`. Settings: 16.
 | `chatbotHistoryTotal` | number | There's 10 included by default; this is user, not entire, chat history. |
 | `chatbotRespondToReflections` | boolean | When enabled, the chat bot can answer reflections created by dock/API messages from the host. |
 | `chatbotTimestamps` | boolean | Include timestamp in chat history (toLocaleString). |
+| `chatbotTwitchChannel` | text | Twitch channel whose title and category are sent to the chat bot. Blank uses the open Twitch chat source. |
+| `chatbotTwitchStreamInfo` | boolean | Send the Twitch channel's current title and category with chat bot requests, checked every 5 minutes. |
 | `includeBotResponses` | boolean | Include the bot's own replies to user in chat history. This can confuse an LLM, so avoid it. |
 | `llmsummary` | boolean | Include chat summaries with past context |
 | `modLLMonly` | boolean | The bot will only ever respond to mods |

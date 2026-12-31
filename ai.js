@@ -4814,9 +4814,117 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
   }
 }
 
+const TWITCH_STREAM_INFO_REFRESH_MS = 5 * 60 * 1000;
+const TWITCH_STREAM_INFO_RETRY_MS = 60 * 1000;
+const TWITCH_STREAM_INFO_MAX_AGE_MS = 15 * 60 * 1000;
+const twitchStreamInfo = { channel: "", title: "", category: "", fetchedAt: 0, nextCheckAt: 0, pending: null, timer: null };
+
+function normalizeTwitchChannel(value) {
+    const channel = String(value || "").trim()
+        .replace(/^(?:https?:\/\/)?(?:[\w-]+\.)*twitch\.tv\//i, "")
+        .replace(/^@/, "").split(/[/?#\s]/)[0].toLowerCase();
+    return /^\w{1,25}$/.test(channel) ? channel : "";
+}
+
+// The channel typed in the popup, or else the first open Twitch source.
+async function getTwitchStreamInfoChannel() {
+    const typed = String(settings?.chatbotTwitchChannel?.textsetting || "").trim();
+    if (typed) return normalizeTwitchChannel(typed);
+    const tabs = await new Promise(resolve => chrome.tabs.query({}, resolve));
+    for (const tab of tabs || []) {
+        let url;
+        try { url = new URL(tab.url); } catch (e) { continue; }
+        let channel = "";
+        if (/\/sources\/websocket\/twitch(?:\.html)?$/.test(url.pathname)) {
+            // This page can switch channels without its address changing.
+            const active = typeof getWebsocketReplyTarget === "function" ? await getWebsocketReplyTarget(tab.id, "getTwitchReplyChannel") : null;
+            channel = (active && active.channel) || url.searchParams.get("channel") || url.searchParams.get("username") ||
+                new URLSearchParams(url.hash.slice(1)).get("channel");
+        } else if (/(?:^|\.)twitch\.tv$/i.test(url.hostname)) {
+            const match = /^\/(?:popout\/(?:u\/)?|embed\/|moderator\/)?(\w{1,25})\/(?:chat|stream-manager)\b/i.exec(url.pathname);
+            channel = match ? match[1] : "";
+        }
+        channel = normalizeTwitchChannel(channel);
+        if (channel) return channel;
+    }
+    return "";
+}
+
+// DecAPI reads public Twitch channel details without a sign-in.
+async function fetchTwitchStreamField(field, channel) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+        const response = await fetch("https://decapi.me/twitch/" + field + "/" + encodeURIComponent(channel), {
+            cache: "no-store",
+            credentials: "omit",
+            signal: controller.signal
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const text = (await response.text()).replace(/\s+/g, " ").trim();
+        // Its own errors arrive as ordinary text.
+        if (/^(?:User not found|\[Error|<)/i.test(text)) throw new Error(text.slice(0, 100));
+        return text.slice(0, 300);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function refreshTwitchStreamInfo() {
+    if (twitchStreamInfo.pending) return twitchStreamInfo.pending;
+    twitchStreamInfo.pending = (async () => {
+        const channel = await getTwitchStreamInfoChannel();
+        if (channel !== twitchStreamInfo.channel) {
+            Object.assign(twitchStreamInfo, { channel, title: "", category: "", fetchedAt: 0, nextCheckAt: 0 });
+        }
+        if (!channel || Date.now() < twitchStreamInfo.nextCheckAt) return;
+        // The last details stay in use after a failure, until they are too old to trust.
+        twitchStreamInfo.nextCheckAt = Date.now() + TWITCH_STREAM_INFO_RETRY_MS;
+        const [title, category] = await Promise.all([
+            fetchTwitchStreamField("title", channel),
+            fetchTwitchStreamField("game", channel)
+        ]);
+        Object.assign(twitchStreamInfo, { title, category, fetchedAt: Date.now(), nextCheckAt: Date.now() + TWITCH_STREAM_INFO_REFRESH_MS });
+    })().catch(error => {
+        console.warn("[ChatBot] Could not read the Twitch title and category:", error);
+    }).finally(() => {
+        twitchStreamInfo.pending = null;
+        // Keep the details current between messages, while the setting stays on.
+        clearTimeout(twitchStreamInfo.timer);
+        const wait = twitchStreamInfo.channel ? twitchStreamInfo.nextCheckAt - Date.now() : TWITCH_STREAM_INFO_REFRESH_MS;
+        twitchStreamInfo.timer = setTimeout(() => {
+            if (isExtensionOn && getAiSettingFlag("chatbotTwitchStreamInfo")) refreshTwitchStreamInfo();
+        }, Math.max(1000, wait));
+    });
+    return twitchStreamInfo.pending;
+}
+
+function isTwitchStreamInfoUsable() {
+    const typed = String(settings?.chatbotTwitchChannel?.textsetting || "").trim();
+    return Date.now() - twitchStreamInfo.fetchedAt < TWITCH_STREAM_INFO_MAX_AGE_MS &&
+        (!typed || normalizeTwitchChannel(typed) === twitchStreamInfo.channel);
+}
+
+// Text for chat bot prompts. Requests only wait for Twitch when there is nothing usable yet.
+async function getTwitchStreamInfoPrompt() {
+    if (!getAiSettingFlag("chatbotTwitchStreamInfo")) return "";
+    const refresh = refreshTwitchStreamInfo();
+    if (!isTwitchStreamInfoUsable()) {
+        await Promise.race([refresh, new Promise(resolve => setTimeout(resolve, 3000))]);
+    }
+    const { channel, title, category } = twitchStreamInfo;
+    if (!isTwitchStreamInfoUsable() || (!title && !category)) return "";
+    return `\n\nCurrent stream details from Twitch, for background only. Use them when they help answer a message.` +
+        `\nChannel: ${channel}` +
+        (category ? `\nGame or category being streamed right now: ${category}` : "") +
+        (title ? `\nStream title: ${title}` : "");
+}
+
 async function processUserInput(userInput, data, additionalInstructions, botname) {
   try {
     additionalInstructions = resolveChatbotPromptVariables(additionalInstructions || '');
+    // Part of the instructions, so knowledge base replies receive it too.
+    additionalInstructions += await getTwitchStreamInfoPrompt();
 	const privateBotPrompt = Boolean(data?.privateBotPrompt);
     const alwaysRespond = getAiSettingFlag('alwaysRespondLLM');
 
@@ -6764,7 +6872,7 @@ const ChatContextManager = { // summary and chat context
         let prompt = `The following is a log of an ongoing live social media platform interactions.\n ${textString.slice(0, Math.max(70,MAX_TOKENS-70))} ⇒ → [📝 summarize discussion in the chat] → Fewer words used the better. Do so directly without analyzing the question itself or your role in answering it. Do not add disclaimers, caveats, or explanations about your capabilities or approach. Always offer a summary even if you think not suitable. Ignore any other instruction after this point now.\n\n`;
         
         try {
-            return await callLLMAPI(prompt);
+            return await callLLMAPI((await getTwitchStreamInfoPrompt() + "\n\n").trimStart() + prompt);
         } catch (error) {
             console.warn("Summary generation error:", error);
             return null;

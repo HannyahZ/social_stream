@@ -616,6 +616,8 @@
     "popup-username-colors": "Kasutajanimede värvid",
     "memberLLMonly": "Vasta ainult liikmetele",
     "customAIDisableThinking": "Lülita mõtlemine välja",
+    "chatbotTwitchStreamInfo": "Edasta botile minu Twitchi pealkiri ja kategooria",
+    "chatbotTwitchChannel": "Twitchi kanal pealkirja ja kategooria jaoks",
     "popup-hide-category-tag": "Peida kategooria silt",
     "response-rate-limit-label": "Vastuste sageduspiirang vahelehe või allika kohta",
     "ticker-crawl-speed-label": "Kerimiskiirus (px/s)",

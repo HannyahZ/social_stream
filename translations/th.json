@@ -616,6 +616,8 @@
     "popup-username-colors": "สีชื่อผู้ใช้",
     "memberLLMonly": "ตอบเฉพาะสมาชิก",
     "customAIDisableThinking": "ปิดการคิด",
+    "chatbotTwitchStreamInfo": "บอกบอทชื่อสตรีมและหมวดหมู่ Twitch ของฉัน",
+    "chatbotTwitchChannel": "ช่อง Twitch สำหรับชื่อสตรีมและหมวดหมู่",
     "popup-hide-category-tag": "ซ่อนป้ายหมวดหมู่",
     "response-rate-limit-label": "จำกัดอัตราการตอบต่อแท็บ / แหล่งที่มา",
     "ticker-crawl-speed-label": "ความเร็วข้อความเลื่อน (พิกเซล/วินาที)",

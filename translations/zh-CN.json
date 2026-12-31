@@ -616,6 +616,8 @@
     "popup-username-colors": "用户名颜色",
     "memberLLMonly": "仅回复会员",
     "customAIDisableThinking": "关闭思考",
+    "chatbotTwitchStreamInfo": "告诉机器人我的 Twitch 标题和分类",
+    "chatbotTwitchChannel": "用于获取标题和分类的 Twitch 频道",
     "popup-hide-category-tag": "隐藏类别标签",
     "response-rate-limit-label": "每个标签页 / 来源的回复频率限制",
     "ticker-crawl-speed-label": "滚动文字速度（像素/秒）",

@@ -617,6 +617,8 @@
     "popup-username-colors": "Цвета имён пользователей",
     "memberLLMonly": "Отвечать только членам чата",
     "customAIDisableThinking": "Отключить размышления",
+    "chatbotTwitchStreamInfo": "Сообщать боту название и категорию моего Twitch",
+    "chatbotTwitchChannel": "Канал Twitch для названия и категории",
     "popup-hide-category-tag": "Скрыть тег категории",
     "response-rate-limit-label": "Интервал ответов на вкладку / источник",
     "ticker-crawl-speed-label": "Скорость ползания (px/sec)",

@@ -616,6 +616,8 @@
     "popup-username-colors": "Couleurs des noms d’utilisateur",
     "memberLLMonly": "Répondre uniquement aux membres",
     "customAIDisableThinking": "Désactiver la réflexion",
+    "chatbotTwitchStreamInfo": "Indiquer au bot le titre et la catégorie de mon Twitch",
+    "chatbotTwitchChannel": "Chaîne Twitch pour le titre et la catégorie",
     "popup-hide-category-tag": "Masquer l’étiquette de catégorie",
     "response-rate-limit-label": "Limite de fréquence des réponses par onglet / source",
     "ticker-crawl-speed-label": "Vitesse de défilement (px/s)",
