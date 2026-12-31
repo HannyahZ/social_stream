@@ -10954,6 +10954,13 @@ details.wrapper[open] > .collapsible-text {
 										<label for="customAIModel"><span class="popup-control-icon" aria-hidden="true">🔌</span><span data-translate="customAIModel">Model to use (server model id, not the .gguf filename)</span></label>
 									</div>
 								</div>
+								<div id="customAIDisableThinkingRow" class="hidden popup-toggle-row" title="Ask the model to answer without thinking first, for faster replies. Works with AnythingLLM (workspace chat mode set to Chat, no login password) and with servers that accept reasoning_effort or enable_thinking." data-keywords="ai reasoning thinking faster anythingllm gemma qwen">
+									<label class="switch">
+										<input type="checkbox" id="customAIDisableThinking" data-setting="customAIDisableThinking" />
+										<span class="slider round"></span>
+									</label>
+									<label for="customAIDisableThinking"><span class="popup-control-icon" aria-hidden="true">🧠</span><span data-translate="customAIDisableThinking">Turn off thinking</span></label>
+								</div>
 								<div id="hostedLLMModel" class="hidden">
 									<div class="textInputContainer" style="width: 95%;">
 										<input type="text" class="textInput" autocomplete="off" placeholder="Leave blank for server default" data-textsetting="hostedLLMModel" />

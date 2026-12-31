@@ -615,6 +615,7 @@
     "popup-ai-reply-mention-viewer": "💬 Mention the viewer in replies",
     "popup-username-colors": "Kasutajanimede värvid",
     "memberLLMonly": "Vasta ainult liikmetele",
+    "customAIDisableThinking": "Lülita mõtlemine välja",
     "popup-hide-category-tag": "Peida kategooria silt",
     "response-rate-limit-label": "Vastuste sageduspiirang vahelehe või allika kohta",
     "ticker-crawl-speed-label": "Kerimiskiirus (px/s)",

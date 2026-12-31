@@ -424,6 +424,11 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "configure_llm_api",
     description: "API key for your custom OpenAI-compatible endpoint (optional)."
   },
+  "customAIDisableThinking": {
+    type: "boolean",
+    category: "configure_llm_api",
+    description: "Ask the Custom API model to answer without thinking first, including models served through AnythingLLM. Off by default."
+  },
   "customAIEndpoint": {
     type: "text",
     category: "configure_llm_api",

@@ -616,6 +616,7 @@
     "popup-platform-badge-beside-alert-title": "Letakkan badge platform di samping judul alert",
     "popup-username-colors": "Warna nama pengguna",
     "memberLLMonly": "Balas hanya untuk anggota tertentu",
+    "customAIDisableThinking": "Matikan proses berpikir",
     "popup-hide-category-tag": "Menyembunyikan tag kategori",
     "response-rate-limit-label": "Batas rate untuk respon per tab / sumber",
     "ticker-crawl-speed-label": "Kecepatan crawl (px / sec)",

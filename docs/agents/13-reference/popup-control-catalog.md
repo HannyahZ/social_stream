@@ -265,6 +265,7 @@ Multi-alert keys use `{n}` for the alert number. For example, `effect2media` set
 | `custom9_url` | Custom URL 9 | global / textsetting |
 | `custom9_url_newwindow` | Custom URL 9 / New window | global / setting |
 | `customAIApiKey` | Optional API Key | ai / textsetting |
+| `customAIDisableThinking` | Turn off thinking | ai / setting |
 | `customAIEndpoint` | Custom OpenAI-compatible endpoint | ai / textsetting |
 | `customAIModel` | Model to use (server model id, not the .gguf filename) | ai / textsetting |
 | `custombeep` | URL for custom beep audio file / Custom sound URL (all alerts) | dock / textparam1 / dock • multialerts / textparam25 / multialerts • overlay / textparam2 / overlay |

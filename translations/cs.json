@@ -615,6 +615,7 @@
     "popup-ai-reply-mention-viewer": "💬 Mention the viewer in replies",
     "popup-username-colors": "Barvy uživatelských jmen",
     "memberLLMonly": "Odpovídat pouze členům",
+    "customAIDisableThinking": "Vypnout přemýšlení",
     "popup-hide-category-tag": "Skrýt štítek kategorie",
     "response-rate-limit-label": "Omezení rychlosti odpovědí na kartu / zdroj",
     "ticker-crawl-speed-label": "Rychlost posouvání (px/s)",

@@ -2769,6 +2769,7 @@
     "popup-restart-background-tab": "백그라운드 탭 다시 시작",
     "popup-extension-loading": "🔌 확장 프로그램 로드 중",
     "memberLLMonly": "멤버에게만 답변",
+    "customAIDisableThinking": "생각 과정 끄기",
     "popup-hide-category-tag": "카테고리 태그 숨기기",
     "popup-platform-badge-beside-alert-title": "알림 제목 옆에 플랫폼 배지 표시"
   },

@@ -755,6 +755,183 @@ async function requestOpenCodeZenWithFallback(llmSettings, makeRequest, allowGo)
     });
 }
 
+// Custom API: options that ask a model to answer without thinking first.
+// Servers that refuse them are remembered, so later requests skip the failed attempt.
+const customAIThinkingOptionLevels = new Map();
+const anythingLLMKeyChecks = new Map();
+const anythingLLMSkipUntil = new Map();
+
+function isCustomAIThinkingDisabled(llmSettings) {
+    const entry = llmSettings && llmSettings.customAIDisableThinking;
+    return entry === true || !!(entry && entry.setting === true);
+}
+
+function applyCustomAIThinkingOptions(message, level) {
+    delete message.reasoning_effort;
+    delete message.chat_template_kwargs;
+    if (level < 2) message.reasoning_effort = "none";
+    if (level < 1) message.chat_template_kwargs = { enable_thinking: false };
+}
+
+function getAnythingLLMAddress(endpoint) {
+    const match = /^(https?:\/\/.+)\/api\/v1\/openai\/chat\/completions\/?$/i.exec(String(endpoint || ""));
+    return match ? match[1] : "";
+}
+
+async function requestAnythingLLM(url, method, headers, body, timeoutMs = 20000) {
+    if (typeof ipcRenderer !== "undefined") {
+        const electronFetch = typeof fetchNodeAsync === "function" ? fetchNodeAsync : fetchNode;
+        const response = await electronFetch(url, headers, method, body, null, timeoutMs);
+        if (!response || (response.error && response.data === undefined)) {
+            throw new Error(String((response && response.error) || "AnythingLLM did not respond."));
+        }
+        return { status: response.status, text: response.data || "" };
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+            credentials: "omit",
+            signal: controller.signal
+        });
+        return { status: response.status, text: await response.text() };
+    } catch (error) {
+        throw error.name === "AbortError" ? new Error("AnythingLLM did not respond in time.") : error;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// The chat route below does not look at API keys. Hold it to the same rule as the
+// OpenAI-compatible endpoint: a valid key with access to this workspace.
+async function canUseAnythingLLMWorkspace(address, workspace, apiKey) {
+    if (!apiKey) return false;
+    const cacheKey = address + "|" + apiKey;
+    let check = anythingLLMKeyChecks.get(cacheKey);
+    if (!check || check.until < Date.now()) {
+        const response = await requestAnythingLLM(address + "/api/v1/auth", "GET", { Authorization: `Bearer ${apiKey}` });
+        if (response.status !== 200) return false;
+        const result = JSON.parse(response.text);
+        check = { until: Date.now() + 300000, scopes: result.scopes, workspaces: result.workspaces };
+        anythingLLMKeyChecks.set(cacheKey, check);
+    }
+    if (Array.isArray(check.scopes) && !check.scopes.includes("full") && !check.scopes.includes("openai")) return false;
+    return !Array.isArray(check.workspaces) || check.workspaces.some(item => item && item.slug === workspace);
+}
+
+async function streamAnythingLLMChat(url, body, onData, signal) {
+    let pending = "";
+    const consume = function (chunk, flush = false) {
+        pending += chunk || "";
+        const lines = pending.split("\n");
+        pending = flush ? "" : lines.pop();
+        lines.forEach(line => {
+            if (line.indexOf("data:") !== 0) return;
+            let data = null;
+            try { data = JSON.parse(line.slice(5)); } catch (e) { return; }
+            if (data) onData(data);
+        });
+    };
+    if (typeof ipcRenderer !== "undefined") {
+        const result = await streamElectronLLMRequest({
+            url,
+            headers: { "Content-Type": "application/json" },
+            body,
+            diagnostics: { kind: "llm", provider: "custom", model: "" }
+        }, chunk => consume(chunk), signal);
+        if (result && result.error) {
+            if (result.status) return false;
+            throw new Error(result.message || "AnythingLLM did not respond.");
+        }
+        consume("", true);
+        return true;
+    }
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        credentials: "omit",
+        signal
+    });
+    if (!response.ok) return false;
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        consume(decoder.decode(value, { stream: true }));
+    }
+    consume(decoder.decode(), true);
+    return true;
+}
+
+// AnythingLLM 1.21 and older ignore thinking options on /api/v1, but accept them on the
+// route its own chat window uses. Ask there in a temporary thread, then delete that thread.
+// Returns null when that route is unavailable, so the caller can use the normal endpoint.
+async function askAnythingLLMWithoutThinking(address, workspace, apiKey, prompt, onText, abortController, timeoutMs) {
+    const skipKey = address + "|" + workspace;
+    if (!workspace || (anythingLLMSkipUntil.get(skipKey) || 0) > Date.now()) return null;
+    const unavailable = function (reason) {
+        console.warn("[ChatBot] Thinking could not be turned off in AnythingLLM: " + reason);
+        anythingLLMSkipUntil.set(skipKey, Date.now() + 60000);
+        return null;
+    };
+
+    if (!(await canUseAnythingLLMWorkspace(address, workspace, apiKey))) {
+        return unavailable("the API key was not accepted for this workspace.");
+    }
+    const workspaceUrl = address + "/api/workspace/" + encodeURIComponent(workspace) + "/thread/";
+    const created = await requestAnythingLLM(workspaceUrl + "new", "POST", { "Content-Type": "application/json" }, {});
+    if (created.status === 401 || created.status === 403) return unavailable("it has a login password set.");
+    let thread = "";
+    try { thread = JSON.parse(created.text).thread.slug; } catch (e) {}
+    if (created.status !== 200 || !thread) return unavailable("a temporary thread could not be opened.");
+
+    const threadUrl = workspaceUrl + encodeURIComponent(thread);
+    const controller = new AbortController();
+    const outerSignal = abortController && abortController.signal;
+    const onAbort = () => controller.abort();
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs || 300000);
+    if (outerSignal) {
+        if (outerSignal.aborted) controller.abort();
+        else outerSignal.addEventListener("abort", onAbort, { once: true });
+    }
+    try {
+        let answer = "";
+        let chatError = "";
+        let agentMode = false;
+        const accepted = await streamAnythingLLMChat(threadUrl + "/stream-chat", {
+            // A leading @agent or /command would be run by AnythingLLM instead of answered.
+            message: /^[@/]/.test(prompt) ? " " + prompt : prompt,
+            reasoningEffort: "off"
+        }, function (data) {
+            if (data.type === "agentInitWebsocketConnection") agentMode = true;
+            if (typeof data.error === "string" && data.error) chatError = data.error;
+            if ((data.type === "textResponseChunk" || data.type === "textResponse") && data.textResponse && !agentMode) {
+                answer += data.textResponse;
+                if (onText) onText(data.textResponse);
+            }
+        }, controller.signal);
+        if (!accepted) return unavailable("its chat route refused the request.");
+        if (agentMode) return unavailable("set this workspace's chat mode to Chat.");
+        if (!answer && chatError) throw new Error(chatError);
+        return answer;
+    } catch (error) {
+        if (timedOut) throw new Error("The AI request timed out before a response was received.");
+        throw error;
+    } finally {
+        clearTimeout(timer);
+        if (outerSignal) outerSignal.removeEventListener("abort", onAbort);
+        requestAnythingLLM(threadUrl, "DELETE", {}).catch(error => {
+            console.warn("[ChatBot] A temporary AnythingLLM thread could not be removed:", error);
+        });
+    }
+}
+
 function noteChatBotDecision(reason, data, context = {}) {
     try {
         if (!settings?.allowChatBot) {
@@ -2013,6 +2190,30 @@ async function callLLMAPI(prompt, model = null, callback = null, abortController
 			openCodeZenReasoningEffortEnabled = true;
 		}
 
+		const disableThinking = provider === "custom" && isCustomAIThinkingDisabled(llmSettings);
+		const thinkingOptionKey = endpoint + "|" + model;
+		if (disableThinking) {
+			const anythingLLMAddress = getAnythingLLMAddress(endpoint);
+			// The chat route takes one text message and uses the workspace's own instructions.
+			if (anythingLLMAddress && !options.strictEndpoint && requestMessages.length === 1 && typeof userContent === "string") {
+				try {
+					let fullResponse = "";
+					const streamProcessor = callback ? createStreamingLineProcessor(callback, resp => { fullResponse += resp; }) : null;
+					const answer = await askAnythingLLMWithoutThinking(anythingLLMAddress, model, apiKey, prompt, streamProcessor
+						? text => streamProcessor.push("data: " + JSON.stringify({ choices: [{ delta: { content: text } }] }) + "\n")
+						: null, abortController, options.requestTimeoutMs);
+					if (answer !== null) {
+						if (streamProcessor) streamProcessor.flush();
+						return stripLLMReasoningOutput(streamProcessor ? fullResponse : answer);
+					}
+				} catch (error) {
+					if (error.name === "AbortError") return { aborted: true };
+					throw wrapLLMError(error);
+				}
+			}
+			applyCustomAIThinkingOptions(message, customAIThinkingOptionLevels.get(thinkingOptionKey) || 0);
+		}
+
         const openCodeAllowGo = provider === 'opencode' && message.model === 'go-auto';
         if (provider === 'opencode') {
             const sessionSource = String(options.sessionId || UUID || Array.from(crypto.getRandomValues(new Uint8Array(16))).join('-'));
@@ -2217,6 +2418,14 @@ async function callLLMAPI(prompt, model = null, callback = null, abortController
 				openCodeZenReasoningEffortEnabled = false;
 				delete message.reasoning_effort;
 				return makeOpenAICompatibleRequest(currentModel);
+			}
+			if (disableThinking && (message.reasoning_effort || message.chat_template_kwargs) && (wrappedError.status === 400 || wrappedError.status === 422)) {
+				// Try again with fewer options. If they were not the cause, the last attempt reports the real error.
+				const level = message.chat_template_kwargs ? 1 : 2;
+				applyCustomAIThinkingOptions(message, level);
+				const result = await makeOpenAICompatibleRequest(currentModel);
+				customAIThinkingOptionLevels.set(thinkingOptionKey, Math.max(level, customAIThinkingOptionLevels.get(thinkingOptionKey) || 0));
+				return result;
 			}
 			throw wrappedError;
 		}

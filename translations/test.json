@@ -1360,6 +1360,7 @@
     "popup-platform-badge-beside-alert-title": "[TEST] Place platform badge beside alert title",
     "popup-username-colors": "⟦Username colors⟧",
     "memberLLMonly": "[Reply to members only]",
+    "customAIDisableThinking": "[Turn off thinking]",
     "popup-hide-category-tag": "[Hide category tag]",
     "response-rate-limit-label": "[Response rate limit]",
     "ticker-crawl-speed-label": "[Crawl speed (px/sec)]",

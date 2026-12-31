@@ -615,6 +615,7 @@
     "popup-ai-reply-mention-viewer": "💬 Mention the viewer in replies",
     "popup-username-colors": "Farben der Benutzernamen",
     "memberLLMonly": "Nur Mitgliedern antworten",
+    "customAIDisableThinking": "Nachdenken ausschalten",
     "popup-hide-category-tag": "Kategoriekennzeichnung ausblenden",
     "response-rate-limit-label": "Antwortrate pro Tab / Quelle begrenzen",
     "ticker-crawl-speed-label": "Lauftextgeschwindigkeit (px/s)",

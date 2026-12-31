@@ -615,6 +615,7 @@
     "popup-ai-reply-mention-viewer": "💬 Mention the viewer in replies",
     "popup-username-colors": "สีชื่อผู้ใช้",
     "memberLLMonly": "ตอบเฉพาะสมาชิก",
+    "customAIDisableThinking": "ปิดการคิด",
     "popup-hide-category-tag": "ซ่อนป้ายหมวดหมู่",
     "response-rate-limit-label": "จำกัดอัตราการตอบต่อแท็บ / แหล่งที่มา",
     "ticker-crawl-speed-label": "ความเร็วข้อความเลื่อน (พิกเซล/วินาที)",

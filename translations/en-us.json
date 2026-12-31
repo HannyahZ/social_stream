@@ -601,6 +601,7 @@
     "popup-platform-badge-beside-alert-title": "Place platform badge beside alert title",
     "popup-username-colors": "Username colors",
     "memberLLMonly": "Reply to members only",
+    "customAIDisableThinking": "Turn off thinking",
     "popup-hide-category-tag": "Hide category tag",
     "response-rate-limit-label": "Rate limit for responses per tab / source",
     "ticker-crawl-speed-label": "Crawl speed (px/sec)",

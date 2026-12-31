@@ -616,6 +616,7 @@
     "popup-platform-badge-beside-alert-title": "アラートタイトルの横にプラットフォームバッジを配置する",
     "popup-username-colors": "ユーザー名の色",
     "memberLLMonly": "会員のみに返信",
+    "customAIDisableThinking": "思考をオフにする",
     "popup-hide-category-tag": "カテゴリタグを隠す",
     "response-rate-limit-label": "タブ／ソースごとの回答頻度制限",
     "ticker-crawl-speed-label": "クロール速度（px/秒）",

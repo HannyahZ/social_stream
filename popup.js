@@ -6894,7 +6894,8 @@ function handleAIProviderVisibility(provider) {
         "bedrockRegion", "bedrockmodel", "groqApiKey", "groqmodel", "customAIApiKey",
         "opencodeInfo", "opencodeApiKey", "opencodemodel",
         "localgemmahost", "localbrowserhelp", "localgemmamodel", "localqwenmodel",
-        "hostedLLMInfo", "hostedLLMToken", "hostedLLMEndpoint", "hostedLLMModel"
+        "hostedLLMInfo", "hostedLLMToken", "hostedLLMEndpoint", "hostedLLMModel",
+        "customAIDisableThinkingRow"
     ].forEach(id => {
         document.getElementById(id)?.classList.add("hidden");
     });
@@ -6925,6 +6926,7 @@ function handleAIProviderVisibility(provider) {
         document.getElementById("customAIEndpoint").classList.remove("hidden");
         document.getElementById("customAIModel").classList.remove("hidden");
         document.getElementById("customAIApiKey").classList.remove("hidden");
+        document.getElementById("customAIDisableThinkingRow").classList.remove("hidden");
     } else if (provider == "openrouter") {
         document.getElementById("openrouterApiKey").classList.remove("hidden");
         document.getElementById("openroutermodel").classList.remove("hidden");
@@ -7790,6 +7792,11 @@ function collectLLMProviderTestSettings() {
             override[key] = { textsetting: input.value.trim() };
         }
     });
+
+    const disableThinking = document.getElementById('customAIDisableThinking');
+    if (disableThinking) {
+        override.customAIDisableThinking = { setting: disableThinking.checked };
+    }
 
     const opencodeModelSelect = document.querySelector("[data-optionsetting='opencodemodel']");
     if (opencodeModelSelect) {
@@ -9833,7 +9840,8 @@ function handleOptionSetting(ele, sync) {
 			'openrouterApiKey', 'openroutermodel', 'groqApiKey', 'groqmodel',
 			'opencodeInfo', 'opencodeApiKey', 'opencodemodel',
 			'customAIApiKey', 'localgemmahost', 'localbrowserhelp', 'localgemmamodel', 'localqwenmodel',
-			'hostedLLMInfo', 'hostedLLMToken', 'hostedLLMEndpoint', 'hostedLLMModel'
+			'hostedLLMInfo', 'hostedLLMToken', 'hostedLLMEndpoint', 'hostedLLMModel',
+			'customAIDisableThinkingRow'
 		];
         
         aiProviderElements.forEach(id => {
@@ -9904,6 +9912,7 @@ function handleOptionSetting(ele, sync) {
                 document.getElementById("customAIEndpoint").classList.remove("hidden");
                 document.getElementById("customAIModel").classList.remove("hidden");
                 document.getElementById("customAIApiKey").classList.remove("hidden");
+                document.getElementById("customAIDisableThinkingRow").classList.remove("hidden");
                 break;
         }
     }

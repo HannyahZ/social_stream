@@ -147,7 +147,7 @@ Category key: `colors`. Settings: 4.
 
 ## Configure LLM API
 
-Category key: `configure_llm_api`. Settings: 36.
+Category key: `configure_llm_api`. Settings: 37.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -166,6 +166,7 @@ Category key: `configure_llm_api`. Settings: 36.
 | `chatgptApiKey` | text | OpenAI API key used when the ChatGPT provider is selected. |
 | `chatgptmodel` | text | Model slug to request from OpenAI (for example gpt-5.4-mini). |
 | `customAIApiKey` | text | API key for your custom OpenAI-compatible endpoint (optional). |
+| `customAIDisableThinking` | boolean | Ask the Custom API model to answer without thinking first, including models served through AnythingLLM. |
 | `customAIEndpoint` | text | Base URL for the custom OpenAI-compatible API to call. |
 | `customAIModel` | text | Model identifier exposed by the custom OpenAI-compatible service. |
 | `deepseekApiKey` | text | DeepSeek API key used when that provider is active. |

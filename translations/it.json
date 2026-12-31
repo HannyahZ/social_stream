@@ -616,6 +616,7 @@
     "popup-platform-badge-beside-alert-title": "Posiziona il badge della piattaforma accanto al titolo dell’avviso.",
     "popup-username-colors": "Colori dei nomi utente",
     "memberLLMonly": "Rispondi solo ai membri.",
+    "customAIDisableThinking": "Disattiva il ragionamento",
     "popup-hide-category-tag": "Nascondi il tag di categoria",
     "response-rate-limit-label": "Limite di frequenza delle risposte per scheda o sorgente",
     "ticker-crawl-speed-label": "Velocità di scansione (px/sec).",

@@ -616,6 +616,7 @@
     "popup-platform-badge-beside-alert-title": "Поставить значок платформы рядом с названием уведомления",
     "popup-username-colors": "Цвета имён пользователей",
     "memberLLMonly": "Отвечать только членам чата",
+    "customAIDisableThinking": "Отключить размышления",
     "popup-hide-category-tag": "Скрыть тег категории",
     "response-rate-limit-label": "Интервал ответов на вкладку / источник",
     "ticker-crawl-speed-label": "Скорость ползания (px/sec)",
