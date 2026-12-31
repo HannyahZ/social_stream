@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "Kanál Twitch pro název a kategorii",
     "chatbotKeywords": "Klíčová slova pro náhodné odpovědi",
     "chatbotKeywordChance": "Pravděpodobnost odpovědi na klíčové slovo",
+    "privateChatbotAsChatter": "Chovat se ke mně jako k divákovi v chatu",
     "popup-hide-category-tag": "Skrýt štítek kategorie",
     "response-rate-limit-label": "Omezení rychlosti odpovědí na kartu / zdroj",
     "ticker-crawl-speed-label": "Rychlost posouvání (px/s)",

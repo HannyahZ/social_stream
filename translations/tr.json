@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "Başlık ve kategori için Twitch kanalı",
     "chatbotKeywords": "Rastgele yanıtlar için anahtar kelimeler",
     "chatbotKeywordChance": "Anahtar kelimeye yanıt verme olasılığı",
+    "privateChatbotAsChatter": "Bana sohbetteki bir izleyici gibi davran",
     "popup-hide-category-tag": "Kategori etiketini gizle",
     "response-rate-limit-label": "Sekme / kaynak başına yanıt hızı sınırı",
     "ticker-crawl-speed-label": "Kayan yazı hızı (piksel/sn)",

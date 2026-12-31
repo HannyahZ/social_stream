@@ -606,6 +606,7 @@
     "chatbotTwitchChannel": "Twitch channel for title and category",
     "chatbotKeywords": "Keywords for random replies",
     "chatbotKeywordChance": "Keyword reply chance",
+    "privateChatbotAsChatter": "Treat me like a chatter",
     "popup-hide-category-tag": "Hide category tag",
     "response-rate-limit-label": "Rate limit for responses per tab / source",
     "ticker-crawl-speed-label": "Crawl speed (px/sec)",

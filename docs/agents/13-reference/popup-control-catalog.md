@@ -919,6 +919,7 @@ Multi-alert keys use `{n}` for the alert number. For example, `effect2media` set
 | `printerMarginTop` | Top safe margin | global / numbersetting |
 | `printerName` | Enter printer name (e.g., 'POS-58') | global / textsetting |
 | `printerPaperWidth` | Paper width (mm) | global / numbersetting |
+| `privateChatbotAsChatter` | Treat me like a chatter | ai / setting |
 | `privateonly` | Show private messages only | dock / param1 / dock |
 | `pronouns` | Add user pronouns (Twitch) via third-party | global / setting |
 | `pronounscombined` | Show combined Twitch pronouns | global / setting |

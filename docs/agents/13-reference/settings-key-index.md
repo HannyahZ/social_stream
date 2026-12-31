@@ -243,11 +243,12 @@ Category key: `censor_bot_options`. Settings: 2.
 
 ## Standalone one-on-one chat bot
 
-Category key: `standalone_one_on_one_chat_bot`. Settings: 1.
+Category key: `standalone_one_on_one_chat_bot`. Settings: 2.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
 | `allowChatBot` | boolean | Allow for private communication with the chat bot. Currently doesn't have access to RAG. |
+| `privateChatbotAsChatter` | boolean | Private chat page only replies to keywords, by their reply chance, or trigger words, like the Primary bot does for chatters. Off replies to every message. |
 
 ## Sources to Monitor
 

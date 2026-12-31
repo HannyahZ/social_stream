@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "Twitchi kanal pealkirja ja kategooria jaoks",
     "chatbotKeywords": "Märksõnad juhuslike vastuste jaoks",
     "chatbotKeywordChance": "Märksõnale vastamise tõenäosus",
+    "privateChatbotAsChatter": "Kohtle minuga nagu vestlejaga",
     "popup-hide-category-tag": "Peida kategooria silt",
     "response-rate-limit-label": "Vastuste sageduspiirang vahelehe või allika kohta",
     "ticker-crawl-speed-label": "Kerimiskiirus (px/s)",

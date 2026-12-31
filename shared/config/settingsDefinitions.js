@@ -84,6 +84,11 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "standalone_one_on_one_chat_bot",
     description: "Allow for private communication with the chat bot. Currently doesn't have access to RAG."
   },
+  "privateChatbotAsChatter": {
+    type: "boolean",
+    category: "standalone_one_on_one_chat_bot",
+    description: "Private chat page only replies to keywords, by their reply chance, or trigger words, like the Primary bot does for chatters. Off replies to every message."
+  },
   "allowLLMSummary": {
     type: "boolean",
     category: "chat_bot",

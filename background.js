@@ -18220,11 +18220,15 @@ async function processIncomingRequest(request, UUID = false) {
 					// Builder requests have their own cancellation scope and longer deadline.
 					const llmOptions = isAiPrompt ? { requestTimeoutMs: 600000, overlayBuilder: true,
 						overlayTask: ["settings", "style", "summarize"].includes(request.overlayTask) ? request.overlayTask : "create" } : {};
-					if (!isAiPrompt) {
+					const asChatter = !isAiPrompt && getAiSettingFlag("privateChatbotAsChatter");
+					if (!isAiPrompt && !asChatter) {
+						prompt = removePrivateChatSkipNotes(prompt);
 						const streamInfo = (await getTwitchStreamInfoPrompt()).trim();
 						if (streamInfo) prompt = streamInfo + "\n\n" + prompt;
 					}
-					callLLMAPI(prompt, model, sendChatbotChunk, controller, controllerKey, request.images || null, llmOptions)
+					(asChatter
+						? answerPrivateChatAsChatter(request.value)
+						: callLLMAPI(prompt, model, sendChatbotChunk, controller, controllerKey, request.images || null, llmOptions))
 						.then(fullResponse => {
 							if (controllers[controllerKey] === controller) {
 								delete controllers[controllerKey];

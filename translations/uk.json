@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "Канал Twitch для назви та категорії",
     "chatbotKeywords": "Ключові слова для випадкових відповідей",
     "chatbotKeywordChance": "Імовірність відповіді на ключове слово",
+    "privateChatbotAsChatter": "Ставитися до мене як до учасника чату",
     "popup-hide-category-tag": "Приховати мітку категорії",
     "response-rate-limit-label": "Обмеження частоти відповідей на вкладку / джерело",
     "ticker-crawl-speed-label": "Швидкість рухомого рядка (пікс./с)",

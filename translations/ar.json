@@ -621,6 +621,7 @@
     "chatbotTwitchChannel": "قناة Twitch للعنوان والفئة",
     "chatbotKeywords": "كلمات مفتاحية للردود العشوائية",
     "chatbotKeywordChance": "احتمال الرد على الكلمات المفتاحية",
+    "privateChatbotAsChatter": "عاملني كأحد المشاركين في الدردشة",
     "popup-hide-category-tag": "إخفاء وسم الفئة",
     "response-rate-limit-label": "حد معدل الردود لكل علامة تبويب / مصدر",
     "ticker-crawl-speed-label": "سرعة التمرير (بكسل/ثانية)",

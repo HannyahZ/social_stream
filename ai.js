@@ -4610,6 +4610,47 @@ function rollChatbotKeywords(data) {
     return { matched: true, reply: Math.random() * 100 < chance, text: String(text).trim() };
 }
 
+const PRIVATE_CHAT_SKIP_NOTE = "🔇 No reply: ";
+
+// The private chat page sends its whole conversation as "role: text" lines, ending with "assistant:".
+function getLatestPrivateChatMessage(conversation) {
+    const text = String(conversation || "").replace(/\nassistant:\s*$/, "");
+    const start = text.lastIndexOf("\nuser: ");
+    if (start >= 0) return text.slice(start + 7).trim();
+    return text.replace(/^user: /, "").trim();
+}
+
+// Skipped messages are explained on the page. The AI should not read those notes later.
+function removePrivateChatSkipNotes(conversation) {
+    return String(conversation || "").split("\n").filter(line => !line.startsWith("assistant: " + PRIVATE_CHAT_SKIP_NOTE)).join("\n");
+}
+
+// Private chat page, treating the host like a chatter: only a keyword picked by the reply chance or a
+// trigger word gets an AI reply. Uses the Primary bot's prompt, without its rate limit.
+async function answerPrivateChatAsChatter(conversation) {
+    const message = getLatestPrivateChatMessage(conversation);
+    const data = {
+        chatname: "Viewer",
+        chatmessage: message,
+        type: "socialstream",
+        // textonly=true declares a literal chatmessage string, not HTML; preserve its characters and keep display formatting out of the payload.
+        textonly: true
+    };
+    const triggerWords = String(settings.bottriggerwords?.textsetting || "").trim();
+    const keywords = String(settings.chatbotKeywords?.textsetting || "").trim();
+    if (!triggerWords && !keywords) {
+        return PRIVATE_CHAT_SKIP_NOTE + "no keywords or trigger words are set in Chat Bot — Primary.";
+    }
+    const keywordRoll = rollChatbotKeywords(data);
+    if (!keywordRoll.reply && !(triggerWords && checkTriggerWords(triggerWords, message))) {
+        return PRIVATE_CHAT_SKIP_NOTE + (keywordRoll.matched
+            ? "keyword found, but not picked by the reply chance."
+            : "no keyword or trigger word in this message.");
+    }
+    const response = await processUserInput(message, data, settings.ollamaprompt?.textsetting || "", "", keywordRoll.reply);
+    return response || PRIVATE_CHAT_SKIP_NOTE + "the AI was asked, but it chose not to answer or could not be reached.";
+}
+
 async function processMessageWithOllama(data, idx=null, queuedEntry=null) { 
   const botOverlayOnly = Boolean(settings.ollamaoverlayonly || data?.privateBotPrompt);
   // API messages have no source tab. Only accept them when replies stay on overlays;

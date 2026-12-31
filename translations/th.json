@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "ช่อง Twitch สำหรับชื่อสตรีมและหมวดหมู่",
     "chatbotKeywords": "คำสำคัญสำหรับการตอบแบบสุ่ม",
     "chatbotKeywordChance": "โอกาสตอบเมื่อพบคำสำคัญ",
+    "privateChatbotAsChatter": "ปฏิบัติกับฉันเหมือนผู้ชมในแชท",
     "popup-hide-category-tag": "ซ่อนป้ายหมวดหมู่",
     "response-rate-limit-label": "จำกัดอัตราการตอบต่อแท็บ / แหล่งที่มา",
     "ticker-crawl-speed-label": "ความเร็วข้อความเลื่อน (พิกเซล/วินาที)",

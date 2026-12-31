@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "用於取得標題和分類的 Twitch 頻道",
     "chatbotKeywords": "隨機回覆關鍵字",
     "chatbotKeywordChance": "關鍵字回覆機率",
+    "privateChatbotAsChatter": "把我當作聊天觀眾",
     "popup-hide-category-tag": "隱藏類別標籤",
     "response-rate-limit-label": "每個分頁 / 來源的回覆頻率限制",
     "ticker-crawl-speed-label": "跑馬燈速度（像素/秒）",

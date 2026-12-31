@@ -621,6 +621,7 @@
     "chatbotTwitchChannel": "Canal da Twitch para título e categoria",
     "chatbotKeywords": "Palavras-chave para respostas aleatórias",
     "chatbotKeywordChance": "Chance de resposta por palavra-chave",
+    "privateChatbotAsChatter": "Tratar-me como um espectador do chat",
     "popup-hide-category-tag": "Ocultar rótulo de categoria",
     "response-rate-limit-label": "Limite de frequência de respostas por aba / fonte",
     "ticker-crawl-speed-label": "Velocidade de rolagem (px/s)",

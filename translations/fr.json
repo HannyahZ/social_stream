@@ -620,6 +620,7 @@
     "chatbotTwitchChannel": "Chaîne Twitch pour le titre et la catégorie",
     "chatbotKeywords": "Mots-clés pour les réponses aléatoires",
     "chatbotKeywordChance": "Probabilité de réponse aux mots-clés",
+    "privateChatbotAsChatter": "Me traiter comme un participant du chat",
     "popup-hide-category-tag": "Masquer l’étiquette de catégorie",
     "response-rate-limit-label": "Limite de fréquence des réponses par onglet / source",
     "ticker-crawl-speed-label": "Vitesse de défilement (px/s)",
