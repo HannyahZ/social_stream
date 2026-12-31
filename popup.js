@@ -3915,7 +3915,7 @@ function initializeTabSystem(containerId, eventType, existingEventIds = [], resp
 
 const sourceTypes = ['relaytargets','eventsSources','ttssources'];
 const sourceSelectTagInputs = sourceTypes.concat(['hideViewerCountSources', 'captionstargets', 'hideeventsfrom']);
-const commaTagInputs = ['questionKeywords', 'filtercommandscustomwords', 'bottriggerwords', 'filterevents', 'dockfilterevents', 'featuredfilterevents', 'exactblockedmessages'];
+const commaTagInputs = ['questionKeywords', 'filtercommandscustomwords', 'bottriggerwords', 'chatbotKeywords', 'filterevents', 'dockfilterevents', 'featuredfilterevents', 'exactblockedmessages'];
 const userTypes = ['botnamesext', 'modnamesext', 'viplistusers', 'adminnames', 'hostnamesext', 'blacklistusers', 'whitelistusers', 'filterfeaturedusers'];
 // These are canonical payload types that cannot be inferred reliably from a
 // manifest filename. Keep them available even when a hosted/app manifest is

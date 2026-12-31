@@ -11156,6 +11156,16 @@ details.wrapper[open] > .collapsible-text {
 										<label for="bottriggerwords"><span class="popup-control-icon" aria-hidden="true">💬</span><span data-translate="ollama-bot-name">List of words to trigger bot</span></label>
 									</div>
 								</div>
+								<div>
+									<div class="textInputContainer" style="width: 95%;" title="The bot replies to a random share of messages containing one of these words, separated by commas. Other messages follow the trigger words above.">
+										<input type="text" id="chatbotKeywords" class="textInput" autocomplete="off" placeholder="eg: lol, gg, nice one" data-textsetting="chatbotKeywords" />
+										<label for="chatbotKeywords"><span class="popup-control-icon" aria-hidden="true">🎲</span><span data-translate="chatbotKeywords">Keywords for random replies</span></label>
+									</div>
+								</div>
+								<div title="Share of messages with a keyword that get an AI reply. 50 replies to about half, 0 to none and 100 to all. The rate limit still applies." style="margin:5px 0">
+									🎲 <label for="chatbotKeywordChance" data-translate="chatbotKeywordChance">Keyword reply chance</label>
+										<input type="number" id="chatbotKeywordChance" style="max-width: calc(5ch + 34px);" step="5" max="100" min="0" value="50" size="4" data-numbersetting="chatbotKeywordChance" />%
+								</div>
 								<div title="There's a minimum of 5-seconds by default" style="margin:5px 0">
 									🐢 <span data-translate="response-rate-limit-label">Rate limit for responses per tab / source</span>
 										<input type="number" style="max-width: calc(7ch + 34px);" step="1000" max="9999999" min="5000" value="5000" size="6" data-numbersetting="ollamaRateLimitPerTab" />ms

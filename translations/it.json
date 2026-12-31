@@ -619,6 +619,8 @@
     "customAIDisableThinking": "Disattiva il ragionamento",
     "chatbotTwitchStreamInfo": "Comunica al bot titolo e categoria del mio Twitch",
     "chatbotTwitchChannel": "Canale Twitch per titolo e categoria",
+    "chatbotKeywords": "Parole chiave per risposte casuali",
+    "chatbotKeywordChance": "Probabilità di risposta alle parole chiave",
     "popup-hide-category-tag": "Nascondi il tag di categoria",
     "response-rate-limit-label": "Limite di frequenza delle risposte per scheda o sorgente",
     "ticker-crawl-speed-label": "Velocità di scansione (px/sec).",

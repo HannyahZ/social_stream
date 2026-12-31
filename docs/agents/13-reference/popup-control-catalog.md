@@ -195,6 +195,8 @@ Multi-alert keys use `{n}` for the alert number. For example, `effect2media` set
 | `chartime=100` | Increase the minimum time messages auto-show for | dock / param1 / dock |
 | `chatart` | Artwork (Standard, Low graphics, Still artwork, Still (low graphics)) | chatoverlaytemplate / optionparam30 / chatoverlaytemplate |
 | `chatbotHistoryTotal` | Number of past user messages to include: | ai / numbersetting |
+| `chatbotKeywordChance` | Keyword reply chance | ai / numbersetting |
+| `chatbotKeywords` | Keywords for random replies | ai / textsetting |
 | `chatbotRespondToReflections` | Allow replies to host reflections | ai / setting |
 | `chatbotTimestamps` | Include detailed timestamps in the chat history | ai / setting |
 | `chatbotTwitchChannel` | Twitch channel for title and category | ai / textsetting |

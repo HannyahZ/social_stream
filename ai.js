@@ -4384,14 +4384,14 @@ function getBotResponseWait(data) {
     return Math.max(0, interval - (Date.now() - (lastResponseTime[data.tid] || 0)));
 }
 
-function queueBotResponse(data, idx) {
+function queueBotResponse(data, idx, keywordRoll) {
     if (botResponseQueue.length >= 100) {
         console.warn('[ChatBot] Reply queue is full; this comment could not be queued.');
         noteChatBotDecision('queue-full', data);
         return false;
     }
     return new Promise(resolve => {
-        botResponseQueue.push({ data, idx, resolve, session: streamID, queuedAt: Date.now(), cancelled: false });
+        botResponseQueue.push({ data, idx, keywordRoll, resolve, session: streamID, queuedAt: Date.now(), cancelled: false });
         drainBotResponseQueue();
     });
 }
@@ -4594,6 +4594,22 @@ async function processSummary(data){
 	return data
 }
 
+// Keywords the bot reacts to by chance: "matched" when one is present, and "reply" for the
+// share of those messages picked by the reply chance.
+function rollChatbotKeywords(data) {
+    const setting = String(settings?.chatbotKeywords?.textsetting || "").trim();
+    if (!setting) return { matched: false, reply: false };
+    const text = data.textonly ? data.chatmessage : decodeAndCleanHtml(data.chatmessage);
+    const matched = setting.split(",").map(word => word.trim()).filter(Boolean).some(word => {
+        const escaped = word.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&").replace(/\s+/g, "\\s+");
+        return new RegExp("(?:^|[^\\p{L}\\p{N}_])" + escaped + "(?:$|[^\\p{L}\\p{N}_])", "iu").test(text);
+    });
+    if (!matched) return { matched: false, reply: false };
+    const entered = parseFloat(settings.chatbotKeywordChance?.numbersetting);
+    const chance = Number.isFinite(entered) ? entered : 50;
+    return { matched: true, reply: Math.random() * 100 < chance, text: String(text).trim() };
+}
+
 async function processMessageWithOllama(data, idx=null, queuedEntry=null) { 
   const botOverlayOnly = Boolean(settings.ollamaoverlayonly || data?.privateBotPrompt);
   // API messages have no source tab. Only accept them when replies stay on overlays;
@@ -4637,9 +4653,20 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       return;
     }
 
+    // Keywords are rolled once per message, so a queued message keeps its result.
+    const keywordRoll = queuedEntry ? queuedEntry.keywordRoll
+      : data?.privateBotPrompt ? { matched: false, reply: false } : rollChatbotKeywords(data);
+
     // Trigger words check
-    if (!data?.privateBotPrompt && settings.bottriggerwords?.textsetting.trim()) { // bottriggerwords
-      if (!checkTriggerWords(settings.bottriggerwords.textsetting, data.chatmessage)) {
+    if (!data?.privateBotPrompt && !keywordRoll.reply) {
+      const triggerWords = String(settings.bottriggerwords?.textsetting || '').trim(); // bottriggerwords
+      const triggered = triggerWords && checkTriggerWords(triggerWords, data.chatmessage);
+      // A keyword message that was not picked is skipped, unless it also has a trigger word.
+      if (keywordRoll.matched && !triggered) {
+        noteChatBotDecision('keyword-not-picked', data);
+        return;
+      }
+      if (triggerWords && !triggered) {
         noteChatBotDecision('missing-trigger', data);
         return;
       }
@@ -4657,6 +4684,9 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       .replace(/[\r\n]+/g, "")
       .replace(/\s+/g, " ")
       .trim();
+
+    // A picked keyword can be an emoji, which the cleaning above removes.
+    if (!cleanedText && keywordRoll.reply) cleanedText = keywordRoll.text;
 
     if (!cleanedText) {
       noteChatBotDecision('empty-after-cleaning', data);
@@ -4684,7 +4714,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
     }
 
     if (!queuedEntry && !data.privateBotPrompt && isBotResponseQueueEnabled()) {
-      return queueBotResponse(data, idx);
+      return queueBotResponse(data, idx, keywordRoll);
     }
     if (!reserveBotResponseSlot(data)) return false;
     reserved = true;
@@ -4712,7 +4742,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       additionalInstructions = settings.ollamaprompt.textsetting;
     }
 	//console.log(additionalInstructions, cleanedText, botname, data);
-	const response = await processUserInput(cleanedText, data, additionalInstructions, botname);
+	const response = await processUserInput(cleanedText, data, additionalInstructions, botname, keywordRoll.reply);
 	if (queuedEntry && (queuedEntry.cancelled || queuedEntry.session !== streamID || !isBotResponseQueueEnabled() || (settings.modLLMonly && !data.mod) ||
 		(settings.memberLLMonly && !(data.membership || data.hasMembership)))) return false;
 
@@ -4725,7 +4755,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
 		shouldSendResponse = (
 		  !response.includes("@@@@@") && !lowerResponse.includes("no_response") &&
 		  !lowerResponse.startsWith("not available") &&
-		  (settings.alwaysRespondLLM || (
+		  (settings.alwaysRespondLLM || keywordRoll.reply || (
 			!response.includes("NO_RESPONSE") &&
 			!response.startsWith("No ") &&
 			!response.startsWith("NO ")
@@ -4920,13 +4950,14 @@ async function getTwitchStreamInfoPrompt() {
         (title ? `\nStream title: ${title}` : "");
 }
 
-async function processUserInput(userInput, data, additionalInstructions, botname) {
+async function processUserInput(userInput, data, additionalInstructions, botname, keywordReply = false) {
   try {
     additionalInstructions = resolveChatbotPromptVariables(additionalInstructions || '');
     // Part of the instructions, so knowledge base replies receive it too.
     additionalInstructions += await getTwitchStreamInfoPrompt();
 	const privateBotPrompt = Boolean(data?.privateBotPrompt);
-    const alwaysRespond = getAiSettingFlag('alwaysRespondLLM');
+    // A message picked by the keyword chance always gets a reply, instead of the bot deciding again.
+    const alwaysRespond = getAiSettingFlag('alwaysRespondLLM') || keywordReply;
 
     // Build base prompt with context
 	let promptBase = privateBotPrompt

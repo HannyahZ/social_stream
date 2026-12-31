@@ -1363,6 +1363,8 @@
     "customAIDisableThinking": "[Turn off thinking]",
     "chatbotTwitchStreamInfo": "[Tell the bot my Twitch title and category]",
     "chatbotTwitchChannel": "[Twitch channel for title and category]",
+    "chatbotKeywords": "[Keywords for random replies]",
+    "chatbotKeywordChance": "[Keyword reply chance]",
     "popup-hide-category-tag": "[Hide category tag]",
     "response-rate-limit-label": "[Response rate limit]",
     "ticker-crawl-speed-label": "[Crawl speed (px/sec)]",

@@ -619,6 +619,8 @@
     "customAIDisableThinking": "Отключить размышления",
     "chatbotTwitchStreamInfo": "Сообщать боту название и категорию моего Twitch",
     "chatbotTwitchChannel": "Канал Twitch для названия и категории",
+    "chatbotKeywords": "Ключевые слова для случайных ответов",
+    "chatbotKeywordChance": "Вероятность ответа на ключевое слово",
     "popup-hide-category-tag": "Скрыть тег категории",
     "response-rate-limit-label": "Интервал ответов на вкладку / источник",
     "ticker-crawl-speed-label": "Скорость ползания (px/sec)",

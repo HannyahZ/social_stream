@@ -191,7 +191,7 @@ Category key: `configure_llm_api`. Settings: 37.
 
 ## Chat bot
 
-Category key: `chat_bot`. Settings: 18.
+Category key: `chat_bot`. Settings: 20.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -200,6 +200,8 @@ Category key: `chat_bot`. Settings: 18.
 | `alwaysRespondLLM` | boolean | By default the bot is told not if it doesn't see value in doing so. You can disable that instruction here though |
 | `bottriggerwords` | text | Leave empty to trigger always. The bot may however still choose to not respond on its own though. |
 | `chatbotHistoryTotal` | number | There's 10 included by default; this is user, not entire, chat history. |
+| `chatbotKeywordChance` | number | Percentage of messages with a chat bot keyword that get an AI reply. Defaults to 50. |
+| `chatbotKeywords` | text | Comma-separated words or phrases the chat bot replies to by chance. |
 | `chatbotRespondToReflections` | boolean | When enabled, the chat bot can answer reflections created by dock/API messages from the host. |
 | `chatbotTimestamps` | boolean | Include timestamp in chat history (toLocaleString). |
 | `chatbotTwitchChannel` | text | Twitch channel whose title and category are sent to the chat bot. Blank uses the open Twitch chat source. |

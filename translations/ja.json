@@ -619,6 +619,8 @@
     "customAIDisableThinking": "思考をオフにする",
     "chatbotTwitchStreamInfo": "Twitchのタイトルとカテゴリをボットに伝える",
     "chatbotTwitchChannel": "タイトルとカテゴリを取得するTwitchチャンネル",
+    "chatbotKeywords": "ランダム返信のキーワード",
+    "chatbotKeywordChance": "キーワードへの返信確率",
     "popup-hide-category-tag": "カテゴリタグを隠す",
     "response-rate-limit-label": "タブ／ソースごとの回答頻度制限",
     "ticker-crawl-speed-label": "クロール速度（px/秒）",

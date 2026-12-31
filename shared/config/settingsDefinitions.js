@@ -229,6 +229,16 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "chat_bot",
     description: "There's 10 included by default; this is user, not entire, chat history."
   },
+  "chatbotKeywordChance": {
+    type: "number",
+    category: "chat_bot",
+    description: "Percentage of messages with a chat bot keyword that get an AI reply, from 0 to 100. Defaults to 50."
+  },
+  "chatbotKeywords": {
+    type: "text",
+    category: "chat_bot",
+    description: "Comma-separated words or phrases the chat bot replies to by chance. Other messages follow the trigger words."
+  },
   "chatbotRespondToReflections": {
     type: "boolean",
     category: "chat_bot",

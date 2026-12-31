@@ -618,6 +618,8 @@
     "customAIDisableThinking": "Nachdenken ausschalten",
     "chatbotTwitchStreamInfo": "Dem Bot meinen Twitch-Titel und die Kategorie mitteilen",
     "chatbotTwitchChannel": "Twitch-Kanal für Titel und Kategorie",
+    "chatbotKeywords": "Schlüsselwörter für zufällige Antworten",
+    "chatbotKeywordChance": "Antwortwahrscheinlichkeit bei Schlüsselwörtern",
     "popup-hide-category-tag": "Kategoriekennzeichnung ausblenden",
     "response-rate-limit-label": "Antwortrate pro Tab / Quelle begrenzen",
     "ticker-crawl-speed-label": "Lauftextgeschwindigkeit (px/s)",

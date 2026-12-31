@@ -602,6 +602,8 @@
     "popup-username-colors": "Username colors",
     "memberLLMonly": "Reply to members only",
     "customAIDisableThinking": "Turn off thinking",
+    "chatbotKeywords": "Keywords for random replies",
+    "chatbotKeywordChance": "Keyword reply chance",
     "chatbotTwitchStreamInfo": "Tell the bot my Twitch title and category",
     "chatbotTwitchChannel": "Twitch channel for title and category",
     "popup-hide-category-tag": "Hide category tag",
