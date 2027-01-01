@@ -8659,6 +8659,11 @@ function setupVoiceTalk() {
 	const microphone = document.getElementById("voiceTalkMicrophone");
 	const talkButton = document.getElementById("voiceTalkNow");
 	const status = document.getElementById("voiceTalkStatus");
+	const platforms = document.getElementById("voiceTalkPlatforms");
+	const showPlatformList = () => {
+		document.getElementById("voiceTalkPlatformList").hidden = platforms.value !== "selected";
+	};
+	platforms.addEventListener("change", showPlatformList);
 	let keyHint = "";
 
 	keyInput.addEventListener("keydown", event => {
@@ -8691,6 +8696,7 @@ function setupVoiceTalk() {
 	});
 
 	const show = state => {
+		showPlatformList(); // Saved settings are filled in without a change event.
 		const listening = state.phase === "listening" || state.phase === "starting";
 		talkButton.disabled = !state.enabled || state.phase === "preparing" || state.phase === "transcribing";
 		talkButton.setAttribute("aria-pressed", String(listening));

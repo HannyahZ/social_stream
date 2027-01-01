@@ -18300,6 +18300,8 @@ function syncVoiceTalk() {
 	});
 }
 
+const VOICE_TALK_PLATFORMS = { youtube: ["voiceTalkYoutube", "YouTube"], twitch: ["voiceTalkTwitch", "Twitch"], kick: ["voiceTalkKick", "Kick"] };
+
 async function handleVoiceTalkEvent(event) {
 	if (!event || event.phase !== "text" || !event.text) return;
 	const report = message => window.ninjafy.voiceTalk("report", message).catch(() => {});
@@ -18308,9 +18310,19 @@ async function handleVoiceTalkEvent(event) {
 	if (!event.privately) {
 		if (!isAiChatbotEnabled()) return report("Turn on the LLM AI chat bot in Chat Bot - Primary first.");
 		if (settings.disablehost && !settings.ollamaoverlayonly) return report("Sending messages to chat is turned off, so the bot can't reply there.");
-		const { reply, posted } = await answerVoiceTalk(event.text);
+		let platforms = null, sentTo = "";
+		if (settings.voiceTalkPlatforms?.optionsetting === "selected" && !settings.ollamaoverlayonly) {
+			const names = list => list.map(platform => VOICE_TALK_PLATFORMS[platform][1]).join(", ");
+			const chosen = Object.keys(VOICE_TALK_PLATFORMS).filter(platform => getSettingFlag(VOICE_TALK_PLATFORMS[platform][0]));
+			if (!chosen.length) return report(`You said: ${event.text}\nChoose at least one platform for voice replies.`);
+			const open = (await getPostableChatTypes()).map(normalizeConfiguredUserSourceType);
+			platforms = chosen.filter(platform => open.includes(platform));
+			if (!platforms.length) return report(`You said: ${event.text}\nNothing was sent, because no chat is open for: ${names(chosen)}.`);
+			sentTo = " to " + names(platforms);
+		}
+		const { reply, posted } = await answerVoiceTalk(event.text, false, platforms);
 		if (posted === false) return report(`You said: ${event.text}\nThe reply was not posted, because no open chat could take it: ${reply}`);
-		return report(reply ? `You said: ${event.text}\nReply sent: ${reply}` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
+		return report(reply ? `You said: ${event.text}\nReply sent${sentTo}: ${reply}` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
 	}
 
 	if (!settings.allowChatBot) return report('Turn on "Enable private chat bot option" in Chat Bot - Private Interface first.');
@@ -20281,7 +20293,7 @@ async function sendMessageToTabs(data, reverse = false, metadata = null, relayMo
 	// Stage TEN is sent to here, before the chat tabs are filtered by destination. A caption post names
 	// the one chat it is for: it goes to Stage TEN only when Stage TEN is that chat, and then without
 	// the copy to NinjaChatter that the Stage TEN helper also sends.
-	if (settings.s10apikey && settings.s10) {
+	if (settings.s10apikey && settings.s10 && !data.replyPlatforms) {
 		try {
 			if (messageOrigin !== "caption") {
 				handleStageTen(data, metadata);
@@ -20325,6 +20337,12 @@ async function sendMessageToTabs(data, reverse = false, metadata = null, relayMo
 			if (!data.youtubeReplyVideoId) return false;
 			const videoIds = await Promise.all(tabs.map(tab => getYouTubeReplyVideoIdForTab(tab)));
 			tabs = tabs.filter((tab, index) => videoIds[index] === data.youtubeReplyVideoId);
+		}
+
+		// The host picked the platforms for this reply. Also before the passes below, for the same reason.
+		if (data.replyPlatforms) {
+			const types = await Promise.all(tabs.map(tab => getSourceType(tab.id)));
+			tabs = tabs.filter((tab, index) => data.replyPlatforms.includes(normalizeConfiguredUserSourceType(types[index])));
 		}
 
 		const roleRoutingReverse = reverse || !!chatbotDestinationRoles.length;

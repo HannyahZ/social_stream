@@ -284,6 +284,26 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "chat_bot",
     description: "How the talk button works. Blank: press to start, then pause or press again to send. hold: hold it while talking and let go to send."
   },
+  "voiceTalkPlatforms": {
+    type: "option",
+    category: "chat_bot",
+    description: "Where replies to the talk button are posted. Blank: every open chat. selected: only the platforms turned on below. Viewers are still answered in their own chat."
+  },
+  "voiceTalkYoutube": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Post replies to the talk button in YouTube chats, when voiceTalkPlatforms is selected."
+  },
+  "voiceTalkTwitch": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Post replies to the talk button in Twitch chats, when voiceTalkPlatforms is selected."
+  },
+  "voiceTalkKick": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Post replies to the talk button in Kick chats, when voiceTalkPlatforms is selected."
+  },
   "voiceTalkPrivate": {
     type: "boolean",
     category: "chat_bot",

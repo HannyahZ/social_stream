@@ -4665,7 +4665,8 @@ function getVoiceTalkMemory() {
 // reply settings apply, but the host asked for it: it always gets a reply, without trigger words or waiting.
 // "private" returns the reply for the private chat page and posts nothing. Returns the reply, or "", and
 // whether it was posted in a chat.
-async function answerVoiceTalk(text, privately = false) {
+// "platforms" limits the reply to those chats, such as ["twitch"]. Without it, every open chat gets it.
+async function answerVoiceTalk(text, privately = false, platforms = null) {
     const data = {
         chatname: "Streamer",
         chatmessage: text,
@@ -4675,6 +4676,7 @@ async function answerVoiceTalk(text, privately = false) {
         textonly: true,
         voiceTalk: privately ? "private" : "chat"
     };
+    if (platforms) data.replyPlatforms = platforms;
     const reply = await processMessageWithOllama(data);
     if (typeof reply !== "string" || !reply) return { reply: "" };
     voiceTalkTurns.push({ said: text, reply, at: Date.now() });
@@ -4685,7 +4687,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
   const botOverlayOnly = Boolean(settings.ollamaoverlayonly || data?.privateBotPrompt);
   // API messages have no source tab. Only accept them when replies stay on overlays;
   // platform/account-role routing still requires the original source destination.
-  // The host's speech has no source tab either: its reply goes to every open chat.
+  // The host's speech has no source tab either: its reply goes to the chats the host chose.
   if (!data || (!data.tid && !botOverlayOnly && !data.voiceTalk)) return;
 
   let reserved = false;
@@ -4887,6 +4889,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
           bot: true
         };
         if (youtubeReplyVideoId !== undefined) msg.youtubeReplyVideoId = youtubeReplyVideoId;
+        if (data.replyPlatforms) msg.replyPlatforms = data.replyPlatforms;
         const sent = sendMessageToTabs(msg);
         if (data.voiceTalk) data.posted = await sent;
         if (data.tid) lastResponseTime[data.tid] = Date.now();

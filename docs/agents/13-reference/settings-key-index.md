@@ -191,7 +191,7 @@ Category key: `configure_llm_api`. Settings: 37.
 
 ## Chat bot
 
-Category key: `chat_bot`. Settings: 25.
+Category key: `chat_bot`. Settings: 29.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -210,6 +210,10 @@ Category key: `chat_bot`. Settings: 25.
 | `voiceTalkKey` | text | Button that starts and ends a spoken message, such as F8 or Control+Shift+L. |
 | `voiceTalkMicrophone` | option | Name of the microphone for spoken messages. Blank uses the Windows default. |
 | `voiceTalkMode` | option | Blank: press to start, then pause or press again to send. `hold`: hold while talking and let go to send. |
+| `voiceTalkPlatforms` | option | Where replies to the talk button are posted. Blank: every open chat. selected: only the platforms turned on below. Viewers are still answered in their own chat. |
+| `voiceTalkYoutube` | boolean | Post replies to the talk button in YouTube chats, when voiceTalkPlatforms is selected. |
+| `voiceTalkTwitch` | boolean | Post replies to the talk button in Twitch chats, when voiceTalkPlatforms is selected. |
+| `voiceTalkKick` | boolean | Post replies to the talk button in Kick chats, when voiceTalkPlatforms is selected. |
 | `voiceTalkPrivate` | boolean | Show replies to spoken messages on the private chat page only, for testing. |
 | `includeBotResponses` | boolean | Include the bot's own replies to user in chat history. This can confuse an LLM, so avoid it. |
 | `llmsummary` | boolean | Include chat summaries with past context |

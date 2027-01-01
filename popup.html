@@ -11278,6 +11278,36 @@ details.wrapper[open] > .collapsible-text {
 											<option value="">Windows default</option>
 										</select>
 									</div>
+									<div style="margin:5px 0" title="Only for replies to your voice. Viewers are still answered in the chat they wrote in.">
+										<label for="voiceTalkPlatforms"><span class="popup-control-icon" aria-hidden="true">📢</span><span data-translate="voiceTalkPlatforms">Where voice replies go</span></label>
+										<select id="voiceTalkPlatforms" class="textInput" data-optionsetting="voiceTalkPlatforms">
+											<option value="" data-translate="voiceTalkPlatformsAll">All open chats</option>
+											<option value="selected" data-translate="voiceTalkPlatformsSelected">Only the platforms I choose</option>
+										</select>
+										<div id="voiceTalkPlatformList" hidden>
+											<span class="popup-toggle-row">
+												<label class="switch">
+													<input type="checkbox" id="voiceTalkYoutube" data-setting="voiceTalkYoutube" />
+													<span class="slider round"></span>
+												</label>
+												<label for="voiceTalkYoutube"><span class="popup-control-icon" aria-hidden="true">▶️</span><span data-translate="voiceTalkYoutube">YouTube</span></label>
+											</span>
+											<span class="popup-toggle-row">
+												<label class="switch">
+													<input type="checkbox" id="voiceTalkTwitch" data-setting="voiceTalkTwitch" />
+													<span class="slider round"></span>
+												</label>
+												<label for="voiceTalkTwitch"><span class="popup-control-icon" aria-hidden="true">🟣</span><span data-translate="voiceTalkTwitch">Twitch</span></label>
+											</span>
+											<span class="popup-toggle-row">
+												<label class="switch">
+													<input type="checkbox" id="voiceTalkKick" data-setting="voiceTalkKick" />
+													<span class="slider round"></span>
+												</label>
+												<label for="voiceTalkKick"><span class="popup-control-icon" aria-hidden="true">🟢</span><span data-translate="voiceTalkKick">Kick</span></label>
+											</span>
+										</div>
+									</div>
 									<div class="popup-toggle-row" title="For testing. The button's replies show on the private chat page, and nothing is posted in chat.">
 										<label class="switch">
 											<input type="checkbox" id="voiceTalkPrivate" data-setting="voiceTalkPrivate" />

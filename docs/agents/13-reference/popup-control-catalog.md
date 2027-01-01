@@ -205,6 +205,10 @@ Multi-alert keys use `{n}` for the alert number. For example, `effect2media` set
 | `voiceTalkKey` | Button to talk | ai / textsetting |
 | `voiceTalkMicrophone` | Microphone | ai / optionsetting |
 | `voiceTalkMode` | How the button works | ai / optionsetting |
+| `voiceTalkPlatforms` | Where voice replies go | ai / optionsetting |
+| `voiceTalkYoutube` | YouTube | ai / setting |
+| `voiceTalkTwitch` | Twitch | ai / setting |
+| `voiceTalkKick` | Kick | ai / setting |
 | `voiceTalkPrivate` | Send voice replies to the private chat page only | ai / setting |
 | `chat-click-through` | Open click-through | chatoverlaytemplate / SSApp only / saved per preset |
 | `chatcolors` | Name colors (Compact Classic and Ultra) | chatoverlaytemplate / optionparam30 / chatoverlaytemplate |
