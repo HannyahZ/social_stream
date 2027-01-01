@@ -264,6 +264,26 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "chat_bot",
     description: "Send the Twitch channel's current title and category with chat bot requests, checked every 5 minutes. Off by default."
   },
+  "voiceTalkEnabled": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Desktop app only. Press a button, say something, and the chat bot replies. Speech is turned into text on this PC, in English. Off by default."
+  },
+  "voiceTalkKey": {
+    type: "text",
+    category: "chat_bot",
+    description: "Button that starts and ends a spoken message to the chat bot, such as F8 or Control+Shift+L. Works while another program is in front."
+  },
+  "voiceTalkMicrophone": {
+    type: "option",
+    category: "chat_bot",
+    description: "Name of the microphone used for spoken messages to the chat bot. Blank uses the Windows default."
+  },
+  "voiceTalkPrivate": {
+    type: "boolean",
+    category: "chat_bot",
+    description: "Show replies to spoken messages on the private chat page only, for testing. Nothing is posted in chat."
+  },
   "chatgptApiKey": {
     type: "text",
     category: "configure_llm_api",

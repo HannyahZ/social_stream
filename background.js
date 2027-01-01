@@ -18279,6 +18279,56 @@ const privateChatbotControllers = {};
 const aiPromptControllers = {};
 const aiPromptSaveRequests = new Map();
 
+// Talk button (desktop app): the app records the host's voice and sends its text here.
+let voiceTalkConfig = "";
+
+function syncVoiceTalk() {
+	const config = {
+		enabled: !!(isExtensionOn && getSettingFlag("voiceTalkEnabled")),
+		key: settings.voiceTalkKey?.textsetting || "",
+		microphone: settings.voiceTalkMicrophone?.optionsetting || "",
+		// Helps the speech recognition spell the bot's name.
+		hint: settings.ollamabotname?.textsetting || "",
+		privateChat: getSettingFlag("voiceTalkPrivate")
+	};
+	const serialized = JSON.stringify(config);
+	if (serialized === voiceTalkConfig) return;
+	voiceTalkConfig = serialized;
+	window.ninjafy.voiceTalk("configure", config).catch(error => {
+		console.warn("[Voice Talk] The desktop app did not accept the settings:", error);
+	});
+}
+
+async function handleVoiceTalkEvent(event) {
+	if (!event || event.phase !== "text" || !event.text) return;
+	const report = message => window.ninjafy.voiceTalk("report", message).catch(() => {});
+	if (!isExtensionOn || !getSettingFlag("voiceTalkEnabled")) return report("");
+
+	if (!event.privately) {
+		if (!isAiChatbotEnabled()) return report("Turn on the LLM AI chat bot in Chat Bot - Primary first.");
+		if (settings.disablehost && !settings.ollamaoverlayonly) return report("Sending messages to chat is turned off, so the bot can't reply there.");
+		const reply = await answerVoiceTalk(event.text);
+		return report(reply ? `You said: ${event.text}\nReply sent: ${reply}` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
+	}
+
+	if (!settings.allowChatBot) return report('Turn on "Enable private chat bot option" in Chat Bot - Private Interface first.');
+	const target = "voice-" + Date.now() + "-" + event.id;
+	// The page shows the speech as the host's message and waits for the reply with the same target.
+	const shown = await sendTargetP2P({ chatbotVoice: { value: event.text, target } }, "chatbot", { retry: false });
+	if (!shown) return report(`You said: ${event.text}\nOpen the private chat page to see the reply.`);
+	const reply = await answerVoiceTalk(event.text, true);
+	const value = reply || JSON.stringify({ error: { message: "The AI did not answer. Check that it is running." } });
+	sendTargetP2P({ chatbotResponse: { value, target } }, "chatbot", { retry: false });
+	report(reply ? `You said: ${event.text}\nThe reply is on the private chat page.` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
+}
+
+function startVoiceTalk() {
+	if (!window.ninjafy || typeof window.ninjafy.voiceTalk !== "function") return;
+	window.ninjafy.onVoiceTalk(event => handleVoiceTalkEvent(event).catch(error => console.warn("[Voice Talk]", error)));
+	syncVoiceTalk();
+	setInterval(syncVoiceTalk, 1000);
+}
+
 function getPrivateChatbotCapabilities() {
 	// Describes the currently configured LLM to the private chatbot page.
 	// imageInput: true = vision known to work, false = never sent to the model, "maybe" = model-dependent.
@@ -23747,6 +23797,7 @@ let tmp = new EventFlowSystem({
 tmp.initPromise
 	.then(() => {
 		window.eventFlowSystem = tmp;
+        startVoiceTalk();
         // Native-only channel, separate from untrusted chat and overlay messages.
         if (window.ninjafy && typeof window.ninjafy.syncVoiceCommands === 'function') {
             const syncVoiceCommands = () => {

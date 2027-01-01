@@ -191,7 +191,7 @@ Category key: `configure_llm_api`. Settings: 37.
 
 ## Chat bot
 
-Category key: `chat_bot`. Settings: 20.
+Category key: `chat_bot`. Settings: 24.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -206,6 +206,10 @@ Category key: `chat_bot`. Settings: 20.
 | `chatbotTimestamps` | boolean | Include timestamp in chat history (toLocaleString). |
 | `chatbotTwitchChannel` | text | Twitch channel whose title and category are sent to the chat bot. Blank uses the open Twitch chat source. |
 | `chatbotTwitchStreamInfo` | boolean | Send the Twitch channel's current title and category with chat bot requests, checked every 5 minutes. |
+| `voiceTalkEnabled` | boolean | Desktop app only. Press a button, say something, and the chat bot replies. Speech is turned into text on this PC, in English. |
+| `voiceTalkKey` | text | Button that starts and ends a spoken message, such as F8 or Control+Shift+L. |
+| `voiceTalkMicrophone` | option | Name of the microphone for spoken messages. Blank uses the Windows default. |
+| `voiceTalkPrivate` | boolean | Show replies to spoken messages on the private chat page only, for testing. |
 | `includeBotResponses` | boolean | Include the bot's own replies to user in chat history. This can confuse an LLM, so avoid it. |
 | `llmsummary` | boolean | Include chat summaries with past context |
 | `modLLMonly` | boolean | The bot will only ever respond to mods |

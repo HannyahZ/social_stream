@@ -11253,6 +11253,34 @@ details.wrapper[open] > .collapsible-text {
 									<input type="text" id="chatbotTwitchChannel" class="textInput" autocomplete="off" placeholder="Blank uses your open Twitch source" data-textsetting="chatbotTwitchChannel" />
 									<label for="chatbotTwitchChannel"><span class="popup-control-icon" aria-hidden="true">📡</span><span data-translate="chatbotTwitchChannel">Twitch channel for title and category</span></label>
 								</div>
+								<div id="voiceTalkOptions" data-keywords="ai chatbot voice microphone talk speak push to talk button hotkey speech" hidden>
+									<div class="popup-toggle-row" title="Press a button, say something, and the bot replies in chat. Your voice is turned into text on this PC, in English. The first time, this downloads about 200 MB.">
+										<label class="switch">
+											<input type="checkbox" id="voiceTalkEnabled" data-setting="voiceTalkEnabled" />
+											<span class="slider round"></span>
+										</label>
+										<label for="voiceTalkEnabled"><span class="popup-control-icon" aria-hidden="true">🎤</span><span data-translate="voiceTalkEnabled">Talk to the bot with your voice</span></label>
+									</div>
+									<div class="textInputContainer" style="width: 95%;" title="Click here, then press the button you want. It works while a game or another program is in front, and those programs won't get the button. Backspace clears it.">
+										<input type="text" id="voiceTalkKey" class="textInput" autocomplete="off" placeholder="Click here, then press a button" data-textsetting="voiceTalkKey" readonly />
+										<label for="voiceTalkKey"><span class="popup-control-icon" aria-hidden="true">⌨️</span><span data-translate="voiceTalkKey">Button to talk</span></label>
+									</div>
+									<div style="margin:5px 0">
+										<label for="voiceTalkMicrophone"><span class="popup-control-icon" aria-hidden="true">🎙️</span><span data-translate="voiceTalkMicrophone">Microphone</span></label>
+										<select id="voiceTalkMicrophone" class="textInput" data-optionsetting="voiceTalkMicrophone">
+											<option value="">Windows default</option>
+										</select>
+									</div>
+									<div class="popup-toggle-row" title="For testing. The button's replies show on the private chat page, and nothing is posted in chat.">
+										<label class="switch">
+											<input type="checkbox" id="voiceTalkPrivate" data-setting="voiceTalkPrivate" />
+											<span class="slider round"></span>
+										</label>
+										<label for="voiceTalkPrivate"><span class="popup-control-icon" aria-hidden="true">🔒</span><span data-translate="voiceTalkPrivate">Send voice replies to the private chat page only</span></label>
+									</div>
+									<button type="button" id="voiceTalkNow"><span data-translate="voiceTalkNow">🎤 Talk now</span></button>
+									<p id="voiceTalkStatus" role="status" style="white-space: pre-line; margin: 5px 0;"></p>
+								</div>
 								<!-- <div style="display: inline-block;" title="Text to speech bot messages">
 									<label class="switch">
 										<input type="checkbox" id="ollamatts" data-setting="ollamatts" />

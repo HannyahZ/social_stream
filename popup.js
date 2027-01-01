@@ -5539,8 +5539,9 @@ function setupPageLinks(baseURL, streamID, password) {
     const pageDefaultParams = page.defaultParams || "";
 	const capabilityFragment = page.capability && cohostAccessCapability ? `#cohostauth=${encodeURIComponent(cohostAccessCapability)}` : "";
 	const generatedParams = `session=${encodeURIComponent(streamID)}${password}${customParams}${pageDefaultParams}${versionParam}`;
-	const fullURL = buildGeneratedUrl(page.path, generatedParams, baseURL) + capabilityFragment;
-	const displayURL = buildGeneratedUrl(linkPath, generatedParams, baseURL);
+	const pageBase = page.id === "privatechatbot" ? getPrivateChatBase() : baseURL;
+	const fullURL = buildGeneratedUrl(page.path, generatedParams, pageBase) + capabilityFragment;
+	const displayURL = buildGeneratedUrl(linkPath, generatedParams, pageBase);
 	const visibleURL = page.capability && capabilityFragment ? displayURL + "#private-cohost-access" : displayURL;
     const element = document.getElementById(page.id);
     
@@ -8620,6 +8621,87 @@ function readSsappUnlimitedDBSetting() {
 			finish(checkboxValue());
 		}
 	});
+}
+
+// The desktop app opens the private chat page that came with it, which matches the app's talk button.
+// The website's copy can be older and would not show what was said.
+function getPrivateChatBase() {
+	if (!window.ninjafy || typeof window.ninjafy.voiceTalk !== "function" || location.protocol !== "file:") return baseURL;
+	return new URL("./", location.href.split(/[?#]/)[0]).href;
+}
+
+// The talk button's key in the form the desktop app registers, such as "F8" or "Control+Shift+L".
+// Returns "" while only Ctrl, Alt or Shift is held, and null for a key that can't be used.
+function getVoiceTalkKey(event) {
+	if (["Control", "Shift", "Alt", "AltGraph", "Meta"].includes(event.key)) return "";
+	const code = event.keyCode;
+	const named = {
+		32: "Space", 9: "Tab", 33: "PageUp", 34: "PageDown", 35: "End", 36: "Home", 37: "Left", 38: "Up", 39: "Right", 40: "Down",
+		45: "Insert", 46: "Delete", 106: "nummult", 107: "numadd", 109: "numsub", 110: "numdec", 111: "numdiv", 145: "Scrolllock"
+	};
+	let key = "";
+	if (code >= 112 && code <= 135) key = "F" + (code - 111);
+	else if (code >= 96 && code <= 105) key = "num" + (code - 96);
+	else if ((code >= 48 && code <= 57) || (code >= 65 && code <= 90)) key = String.fromCharCode(code);
+	else key = named[code] || "";
+	if (!key) return null;
+	// The chosen button stops working in every other program, so typing keys need Ctrl or Alt.
+	const typing = /^(?:[A-Z0-9]|Space|Tab|Left|Right|Up|Down|Delete)$/.test(key);
+	if (typing && !event.ctrlKey && !event.altKey) return null;
+	return (event.ctrlKey ? "Control+" : "") + (event.altKey ? "Alt+" : "") + (event.shiftKey ? "Shift+" : "") + key;
+}
+
+function setupVoiceTalk() {
+	const options = document.getElementById("voiceTalkOptions");
+	if (!options || !window.ninjafy || typeof window.ninjafy.voiceTalk !== "function") return;
+	options.hidden = false;
+	const keyInput = document.getElementById("voiceTalkKey");
+	const microphone = document.getElementById("voiceTalkMicrophone");
+	const talkButton = document.getElementById("voiceTalkNow");
+	const status = document.getElementById("voiceTalkStatus");
+	let keyHint = "";
+
+	keyInput.addEventListener("keydown", event => {
+		if (event.key === "Tab" && !event.ctrlKey && !event.altKey) return;
+		event.preventDefault();
+		event.stopPropagation();
+		if (event.repeat) return;
+		const key = event.key === "Backspace" ? "" : getVoiceTalkKey(event);
+		if (key === "" && event.key !== "Backspace") return;
+		if (key === null) {
+			keyHint = "That button can't be used alone. Use F1 to F24, a number pad key, or add Ctrl or Alt.";
+			return;
+		}
+		keyHint = "";
+		keyInput.value = key;
+		updateSettings(keyInput);
+	});
+
+	microphone.addEventListener("pointerdown", async () => {
+		if (microphone.dataset.loaded) return;
+		microphone.dataset.loaded = "true";
+		try {
+			const names = await window.ninjafy.voiceTalk("microphones");
+			names.forEach(name => ensureSelectValueOption(microphone, name));
+			if (!names.length) delete microphone.dataset.loaded;
+		} catch (error) {
+			delete microphone.dataset.loaded;
+			console.warn("Could not list microphones:", error);
+		}
+	});
+
+	const show = state => {
+		const listening = state.phase === "listening" || state.phase === "starting";
+		talkButton.disabled = !state.enabled || state.phase === "preparing" || state.phase === "transcribing";
+		talkButton.setAttribute("aria-pressed", String(listening));
+		const text = keyHint || [state.keyError, state.message].filter(Boolean).join("\n");
+		if (status.textContent !== text) status.textContent = text;
+	};
+	talkButton.addEventListener("click", () => window.ninjafy.voiceTalk("toggle").then(show, error => console.warn(error)));
+	setInterval(() => {
+		if (options.offsetParent === null) return;
+		window.ninjafy.voiceTalk("status").then(show, () => {});
+	}, 500);
 }
 
 function setupSsappChatHistoryPanel() {
@@ -15085,6 +15167,7 @@ document.addEventListener("DOMContentLoaded", async function(event) {
 		document.getElementById("extensionState").checked = false;
 	}
 	if (ssapp) setupSsappChatHistoryPanel();
+	if (ssapp) setupVoiceTalk();
 	
 	if (ssapp && urlParams.get("ssapp")){
 		document.body.classList.add('ssapp');

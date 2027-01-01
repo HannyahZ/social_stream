@@ -2774,6 +2774,11 @@
     "chatbotTwitchChannel": "제목과 카테고리를 가져올 Twitch 채널",
     "chatbotKeywords": "무작위 답변용 키워드",
     "chatbotKeywordChance": "키워드 답변 확률",
+    "voiceTalkEnabled": "목소리로 봇에게 말하기",
+    "voiceTalkKey": "말하기 버튼",
+    "voiceTalkMicrophone": "마이크",
+    "voiceTalkPrivate": "음성 답변을 비공개 채팅 페이지로만 보내기",
+    "voiceTalkNow": "🎤 지금 말하기",
     "privateChatbotAsChatter": "나를 채팅 참여자처럼 대하기",
     "popup-hide-category-tag": "카테고리 태그 숨기기",
     "popup-platform-badge-beside-alert-title": "알림 제목 옆에 플랫폼 배지 표시"

@@ -4651,11 +4651,41 @@ async function answerPrivateChatAsChatter(conversation) {
     return response || PRIVATE_CHAT_SKIP_NOTE + "the AI was asked, but it chose not to answer or could not be reached.";
 }
 
+// What the host said with the talk button, and the replies, so a follow-up question makes sense.
+const VOICE_TALK_MEMORY_MS = 15 * 60 * 1000;
+const voiceTalkTurns = [];
+
+function getVoiceTalkMemory() {
+    const since = Date.now() - VOICE_TALK_MEMORY_MS;
+    while (voiceTalkTurns.length && (voiceTalkTurns.length > 5 || voiceTalkTurns[0].at < since)) voiceTalkTurns.shift();
+    return voiceTalkTurns.map(turn => `Streamer: ${turn.said}\nYou: ${turn.reply}`).join("\n");
+}
+
+// Speech from the talk button. It goes through the Primary bot like a chat message, so its prompt and
+// reply settings apply, but the host asked for it: it always gets a reply, without trigger words or waiting.
+// "private" returns the reply for the private chat page and posts nothing. Returns the reply, or "".
+async function answerVoiceTalk(text, privately = false) {
+    const data = {
+        chatname: "Streamer",
+        chatmessage: text,
+        type: "socialstream",
+        host: true,
+        // textonly=true declares a literal chatmessage string, not HTML; preserve its characters and keep display formatting out of the payload.
+        textonly: true,
+        voiceTalk: privately ? "private" : "chat"
+    };
+    const reply = await processMessageWithOllama(data);
+    if (typeof reply !== "string" || !reply) return "";
+    voiceTalkTurns.push({ said: text, reply, at: Date.now() });
+    return reply;
+}
+
 async function processMessageWithOllama(data, idx=null, queuedEntry=null) { 
   const botOverlayOnly = Boolean(settings.ollamaoverlayonly || data?.privateBotPrompt);
   // API messages have no source tab. Only accept them when replies stay on overlays;
   // platform/account-role routing still requires the original source destination.
-  if (!data || (!data.tid && !botOverlayOnly)) return;
+  // The host's speech has no source tab either: its reply goes to every open chat.
+  if (!data || (!data.tid && !botOverlayOnly && !data.voiceTalk)) return;
 
   let reserved = false;
   
@@ -4696,7 +4726,8 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
 
     // Keywords are rolled once per message, so a queued message keeps its result.
     const keywordRoll = queuedEntry ? queuedEntry.keywordRoll
-      : data?.privateBotPrompt ? { matched: false, reply: false } : rollChatbotKeywords(data);
+      : data?.privateBotPrompt ? { matched: false, reply: false }
+      : data?.voiceTalk ? { matched: true, reply: true, text: data.chatmessage } : rollChatbotKeywords(data);
 
     // Trigger words check
     if (!data?.privateBotPrompt && !keywordRoll.reply) {
@@ -4744,7 +4775,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       }
     }
 
-    if (!allowHostReflectionResponse && !data?.privateBotPrompt) {
+    if (!allowHostReflectionResponse && !data?.privateBotPrompt && !data?.voiceTalk) {
       const score = fastMessageSimilarity(cleanedText, lastSentMessage);
       if (score > 0.5) {
         noteChatBotDecision('too-similar-to-last-reply', data);
@@ -4754,11 +4785,14 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       noteChatBotDecision('reflection-similarity-override', data);
     }
 
-    if (!queuedEntry && !data.privateBotPrompt && isBotResponseQueueEnabled()) {
+    if (!queuedEntry && !data.privateBotPrompt && !data.voiceTalk && isBotResponseQueueEnabled()) {
       return queueBotResponse(data, idx, keywordRoll);
     }
-    if (!reserveBotResponseSlot(data)) return false;
-    reserved = true;
+    // The host's speech is not dropped because the bot is busy with a viewer.
+    if (!data.voiceTalk) {
+      if (!reserveBotResponseSlot(data)) return false;
+      reserved = true;
+    }
     const waitMs = getBotResponseWait(data);
     if (waitMs) {
       noteChatBotDecision('rate-limited', data, { waitMs });
@@ -4806,6 +4840,8 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
 	}
 	//console.log(response);
 
+	if (data.voiceTalk === "private") return shouldSendResponse ? response.trim() : "";
+
 	// Handle response
 	if (shouldSendResponse) {
 	  if (allowHostReflectionResponse && hostReflectionKey) {
@@ -4835,7 +4871,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
       // Send to tabs if not overlay-only
       if (!botOverlayOnly) {
         let replyText = response.trim();
-        if (getAiSettingFlag('aiReplyMentionUser')) {
+        if (getAiSettingFlag('aiReplyMentionUser') && !data.voiceTalk) {
           const name = String(data.username || data.chatname || '').trim().replace(/^@+/, '');
           const mention = name ? '@' + name : '';
           const following = replyText.slice(mention.length, mention.length + 1);
@@ -4850,7 +4886,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
         };
         if (youtubeReplyVideoId !== undefined) msg.youtubeReplyVideoId = youtubeReplyVideoId;
         sendMessageToTabs(msg);
-        lastResponseTime[data.tid] = Date.now();
+        if (data.tid) lastResponseTime[data.tid] = Date.now();
         lastSentMessage = response;
       }
 	  data.botResponse = response;
@@ -4874,6 +4910,7 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
 	if (data?.privateBotPrompt) {
 	  return shouldSendResponse ? true : null;
 	}
+	if (data.voiceTalk) return shouldSendResponse ? response.trim() : "";
 
   } catch (error) {
     console.warn("Error processing message:", error);
@@ -5037,6 +5074,9 @@ async function processUserInput(userInput, data, additionalInstructions, botname
 			promptBase += `\n\nPrevious messages from ${data.chatname} via ${data.type} chat:\n ${context.userHistory}`;
 		}
 		
+		const voiceTalkMemory = data.voiceTalk ? getVoiceTalkMemory() : "";
+		if (voiceTalkMemory) promptBase += `\n\nWhat the streamer said to you out loud earlier, and your replies:\n${voiceTalkMemory}`;
+
 		promptBase += privateBotPrompt
 			? `\n\nCurrent private request from ${data.chatname}: ${userInput}`
 			: `\n\nCurrent message from ${data.chatname}: ${userInput}`;
@@ -5044,6 +5084,10 @@ async function processUserInput(userInput, data, additionalInstructions, botname
 		promptBase += privateBotPrompt
 			? `\n\nCurrent private request from ${data.chatname}: ${userInput}`
 			: `\n\nCurrent group chat message from ${data.chatname}: ${userInput}`;
+	}
+	if (data.voiceTalk) {
+		promptBase += '\n\nThe current message was not typed by a viewer. The streamer, who hosts this stream, said it to you out loud. ' +
+			'Speech recognition wrote it down, so a word may be misheard. Answer the streamer directly; your reply is posted in the live chat.';
 	}
 
     // Add current message

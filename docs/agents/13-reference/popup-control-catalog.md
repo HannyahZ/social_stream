@@ -201,6 +201,10 @@ Multi-alert keys use `{n}` for the alert number. For example, `effect2media` set
 | `chatbotTimestamps` | Include detailed timestamps in the chat history | ai / setting |
 | `chatbotTwitchChannel` | Twitch channel for title and category | ai / textsetting |
 | `chatbotTwitchStreamInfo` | Tell the bot my Twitch title and category | ai / setting |
+| `voiceTalkEnabled` | Talk to the bot with your voice | ai / setting |
+| `voiceTalkKey` | Button to talk | ai / textsetting |
+| `voiceTalkMicrophone` | Microphone | ai / optionsetting |
+| `voiceTalkPrivate` | Send voice replies to the private chat page only | ai / setting |
 | `chat-click-through` | Open click-through | chatoverlaytemplate / SSApp only / saved per preset |
 | `chatcolors` | Name colors (Compact Classic and Ultra) | chatoverlaytemplate / optionparam30 / chatoverlaytemplate |
 | `chatgptApiKey` | OpenAI API Key | ai / textsetting |

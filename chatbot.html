@@ -633,6 +633,19 @@
 			}
 		}
 
+		// Speech from the app's talk button: the app already sent it to the AI, and replies to this target.
+		function showVoiceMessage(target, text) {
+			if (activeRequestId) {
+				stopCurrentResponse();
+			}
+			addMessageToChat('user', '🎤 ' + text, null, false);
+			conversationHistory.push({ role: 'user', content: text });
+			saveHistory();
+			addWaitingMessage(target);
+			activeRequestId = target;
+			setBusy(true);
+		}
+
 		function requestResponse(images) {
 			var messageID = parseInt(Math.random() * 99999999, 10);
 			addWaitingMessage(messageID);
@@ -1395,6 +1408,8 @@
 					updateWaitingMessage(response.target, response.value || "");
 				} else if (e.data && typeof e.data === "object" && e.data.dataReceived && typeof e.data.dataReceived === "object" && e.data.dataReceived.overlayNinja && e.data.dataReceived.overlayNinja.chatbotCapabilities) {
 					applyCapabilities(e.data.dataReceived.overlayNinja.chatbotCapabilities.value || null);
+				} else if (e.data && typeof e.data === "object" && e.data.dataReceived && typeof e.data.dataReceived === "object" && e.data.dataReceived.overlayNinja && e.data.dataReceived.overlayNinja.chatbotVoice && typeof e.data.dataReceived.overlayNinja.chatbotVoice.value === "string") {
+					showVoiceMessage(e.data.dataReceived.overlayNinja.chatbotVoice.target, e.data.dataReceived.overlayNinja.chatbotVoice.value);
 				}
 			});
 
@@ -1505,7 +1520,44 @@
 		const micButton = document.getElementById('mic-button');
 		let finalTranscript = '';
 
+		// The desktop app has no browser speech service, so there the button uses the app's talk button.
+		let voiceTalkTimer = null;
+
+		function showVoiceTalkStatus(state) {
+			const active = state.phase !== 'idle' && state.phase !== 'preparing';
+			micButton.classList.toggle('active', active);
+			if (state.message) {
+				botStatus.textContent = state.message;
+			}
+			if (!active && state.phase !== 'preparing') {
+				clearInterval(voiceTalkTimer);
+				voiceTalkTimer = null;
+				// Leave the outcome up for a moment, then go back to the AI model's name.
+				setTimeout(function() {
+					if (!voiceTalkTimer) applyCapabilities(capabilities);
+				}, 6000);
+			}
+		}
+
+		function toggleVoiceTalk() {
+			window.ninjafy.voiceTalk('toggle').then(function(state) {
+				showVoiceTalkStatus(state);
+				if (state.phase !== 'idle' && !voiceTalkTimer) {
+					voiceTalkTimer = setInterval(function() {
+						window.ninjafy.voiceTalk('status').then(showVoiceTalkStatus, function() {});
+					}, 250);
+				}
+			}, function(error) {
+				botStatus.textContent = 'The microphone could not be used here.';
+				console.error(error);
+			});
+		}
+
 		function toggleSpeechRecognition() {
+			if (window.ninjafy && typeof window.ninjafy.voiceTalk === 'function') {
+				toggleVoiceTalk();
+				return;
+			}
 			if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
 				alert("Speech recognition is not supported by your browser.\n\nPlease use a supported browser like Chrome or Edge.");
 				return;
