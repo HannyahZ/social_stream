@@ -3,6 +3,7 @@
 	"description": "Capture live chat from 100+ supported sites and consolidate it into a single dashboard for live production workflows",
 	"manifest_version": 3,
 	"version": "3.51.1",
+	"version_name": "3.51.1 (fork 1.0.0)",
 	"homepage_url": "http://socialstream.ninja/",
 	"browser_specific_settings": {
 		"gecko": {
