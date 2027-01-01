@@ -3548,6 +3548,41 @@ const eventTemplates = {
           <input type="number" min="0" max="127" id="timemessageoffset${id}" value="0" min="0" class="textInput" autocomplete="off" title="Starting offset in minutes" data-numbersetting="timemessageoffset${id}">
           <label for="timemessageoffset${id}">Starting time offset</label>
         </div>
+        <div class="textInputContainer" style="width: 235px">
+          <input type="number" min="1" id="timemessagerepeat${id}" class="textInput" autocomplete="off" placeholder="Blank for no limit" title="How many times to send it, then stop. With an interval of 15 minutes, 2 sends it at 15 and 30 minutes. The count starts over when the app restarts, or when you turn this message off and on." data-numbersetting="timemessagerepeat${id}">
+          <label for="timemessagerepeat${id}">How many times to send it</label>
+        </div>
+        <div class="textInputContainer" style="width: 235px">
+          <select id="timemessageplatforms${id}" class="textInput" autocomplete="off" data-optionsetting="timemessageplatforms${id}">
+            <option value="" data-translate="voiceTalkPlatformsAll">All open chats</option>
+            <option value="selected" data-translate="voiceTalkPlatformsSelected">Only the platforms I choose</option>
+          </select>
+          <label for="timemessageplatforms${id}">Where to send it</label>
+        </div>
+        <div class="timed-message-platforms">
+          <span class="popup-toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="timemessageyoutube${id}" data-setting="timemessageyoutube${id}">
+              <span class="slider round"></span>
+            </label>
+            <label for="timemessageyoutube${id}">YouTube</label>
+          </span>
+          <span class="popup-toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="timemessagetwitch${id}" data-setting="timemessagetwitch${id}">
+              <span class="slider round"></span>
+            </label>
+            <label for="timemessagetwitch${id}">Twitch</label>
+          </span>
+          <span class="popup-toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="timemessagekick${id}" data-setting="timemessagekick${id}">
+              <span class="slider round"></span>
+            </label>
+            <label for="timemessagekick${id}">Kick</label>
+          </span>
+          <small>Choose at least one platform, or this message is not sent.</small>
+        </div>
       </div>
     </div>
   `,
@@ -3608,7 +3643,7 @@ function initializeInputHandlers(container) {
 	  type: 'webhookRelay'
 	},
 	timedMessage: {
-	  prefixes: ['timemessageevent', 'timemessagecommand', 'timemessageinterval', 'timemessageoffset'],
+	  prefixes: ['timemessageevent', 'timemessagecommand', 'timemessageinterval', 'timemessageoffset', 'timemessagerepeat', 'timemessageplatforms', 'timemessageyoutube', 'timemessagetwitch', 'timemessagekick'],
 	  type: 'timedMessage'
 	},
 	midiCommand: {
@@ -3868,7 +3903,7 @@ function initializeTabSystem(containerId, eventType, existingEventIds = [], resp
 	  const settingsToDelete = [];
 	  const prefixes = patterns[eventType].prefixes;
 	  
-	  content.querySelectorAll('input').forEach(input => {
+	  content.querySelectorAll('input, select').forEach(input => {
 		const settingKey = input.getAttribute('data-setting') || 
 						  input.getAttribute('data-textsetting') || 
 						  input.getAttribute('data-optionsetting') || 

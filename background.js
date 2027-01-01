@@ -3179,6 +3179,10 @@ function checkIntervalState(intervalIndex) {
 		delete intervalMessages[intervalIndex];
 		return;
 	}
+	if (isTimedMessageFinished(intervalIndex)) {
+		delete intervalMessages[intervalIndex]; // Also stays finished on resume and after an edit.
+		return;
+	}
 	if (!isExtensionOn) {
 		intervalMessages[intervalIndex] = null;
 		return;
@@ -3191,77 +3195,49 @@ function checkIntervalState(intervalIndex) {
 
 	intervalMessages[intervalIndex] = setTimeout(
 		function (currentIndex) {
-			let antispam = true;
-
-			if ("timemessageinterval" + currentIndex in settings) {
-				if (settings["timemessageinterval" + currentIndex].numbersetting == 0) {
-					delete intervalMessages[currentIndex]; // A completed one-shot must not restart on resume.
-					if (!isExtensionOn) {
-						return;
-					}
-					if (!settings["timemessagecommand" + currentIndex] || !settings["timemessagecommand" + currentIndex].textsetting) {
-						return;
-					} // failsafe
-					if (!settings["timemessageevent" + currentIndex]) {
-						return;
-					} // failsafe
-					//messageTimeout = Date.now();
-					const scheduledMessage = {};
-					scheduledMessage.response = settings["timemessagecommand" + currentIndex].textsetting;
-					scheduledMessage.outgoingOrigin = "chatbot";
-					//sendMessageToTabs(scheduledMessage, false, null, false, antispam);
-					sendMessageToTabs(scheduledMessage, false, null, false, antispam, false);
-				} else if (settings["timemessageinterval" + currentIndex].numbersetting) {
-					clearInterval(intervalMessages[currentIndex]);
-					intervalMessages[currentIndex] = setInterval(
-						function (activeIndex) {
-							if (!isExtensionOn) {
-								return;
-							}
-							if (!settings["timemessagecommand" + activeIndex] || !settings["timemessagecommand" + activeIndex].textsetting) {
-								return;
-							} // failsafe
-							if (!settings["timemessageevent" + activeIndex]) {
-								return;
-							} // failsafe
-							//messageTimeout = Date.now();
-							const scheduledMessage = {};
-							scheduledMessage.response = settings["timemessagecommand" + activeIndex].textsetting;
-							scheduledMessage.outgoingOrigin = "chatbot";
-							//sendMessageToTabs(scheduledMessage, false, null, false, antispam);
-							sendMessageToTabs(scheduledMessage, false, null, false, antispam, false);
-						},
-						settings["timemessageinterval" + currentIndex].numbersetting * 60000,
-						currentIndex
-					);
-				}
-			} else {
+			const interval = settings["timemessageinterval" + currentIndex] ? settings["timemessageinterval" + currentIndex].numbersetting : 15;
+			if (interval == 0) {
+				delete intervalMessages[currentIndex]; // A completed one-shot must not restart on resume.
+				sendTimedMessage(currentIndex);
+			} else if (interval) {
 				clearInterval(intervalMessages[currentIndex]);
-				intervalMessages[currentIndex] = setInterval(
-					function (activeIndex) {
-						if (!isExtensionOn) {
-							return;
-						}
-						if (!settings["timemessagecommand" + activeIndex] || !settings["timemessagecommand" + activeIndex].textsetting) {
-							return;
-						} // failsafe
-						if (!settings["timemessageevent" + activeIndex]) {
-							return;
-						} // failsafe
-						//messageTimeout = Date.now();
-						const scheduledMessage = {};
-						scheduledMessage.response = settings["timemessagecommand" + activeIndex].textsetting;
-						scheduledMessage.outgoingOrigin = "chatbot";
-						sendMessageToTabs(scheduledMessage, false, null, false, antispam, false);
-					},
-					15 * 60000,
-					currentIndex
-				);
+				intervalMessages[currentIndex] = setInterval(sendTimedMessage, interval * 60000, currentIndex);
 			}
 		},
 		offset * 60000 || 0,
 		intervalIndex
 	);
+}
+
+// How often each timed message was posted since the app started or the message was turned on.
+const timedMessagesSent = {};
+
+function isTimedMessageFinished(index) {
+	const limit = parseInt(settings["timemessagerepeat" + index]?.numbersetting) || 0;
+	return limit > 0 && (timedMessagesSent[index] || 0) >= limit;
+}
+
+// The platforms chosen for a timed message, or null for every open chat.
+function getTimedMessagePlatforms(index) {
+	if (settings["timemessageplatforms" + index]?.optionsetting !== "selected") return null;
+	return ["youtube", "twitch", "kick"].filter(platform => getSettingFlag("timemessage" + platform + index));
+}
+
+async function sendTimedMessage(index) {
+	const response = settings["timemessagecommand" + index]?.textsetting;
+	if (!isExtensionOn || !response || !settings["timemessageevent" + index]) return;
+	if (!isTimedMessageFinished(index)) {
+		const scheduledMessage = { response, outgoingOrigin: "chatbot" };
+		const platforms = getTimedMessagePlatforms(index);
+		if (platforms) scheduledMessage.replyPlatforms = platforms;
+		const sent = await sendMessageToTabs(scheduledMessage, false, null, false, true, false);
+		// Skipped for a quiet chat, or no chat was open: it still has this turn left. Stage TEN has no tab to report.
+		if (sent || (!platforms && settings.s10 && settings.s10apikey)) timedMessagesSent[index] = (timedMessagesSent[index] || 0) + 1;
+	}
+	if (isTimedMessageFinished(index)) {
+		clearInterval(intervalMessages[index]);
+		delete intervalMessages[index];
+	}
 }
 
 function pushSettingChange() {
@@ -7186,8 +7162,13 @@ async function handleRuntimeMessage(request, sender, sendResponseReal) {
 
 			// Note: translationlanguage is handled earlier with storage callback to prevent race condition
 
-			const timedMessageSetting = /^timemessage(?:event|command|interval|offset)(\d+)$/.exec(request.setting);
-			if (timedMessageSetting) checkIntervalState(Number(timedMessageSetting[1]));
+			const timedMessageSetting = /^timemessage(event|command|interval|offset|repeat)(\d+)$/.exec(request.setting);
+			if (timedMessageSetting) {
+				const [, part, index] = timedMessageSetting;
+				if (part === "event") delete timedMessagesSent[index]; // Turning it off and on starts the count over.
+				// A new limit leaves a running timer alone. It only brings back a message that had finished.
+				if (part !== "repeat" || (!intervalMessages[index] && settings["timemessageinterval" + index]?.numbersetting != 0)) checkIntervalState(Number(index));
+			}
 
 			if (isExtensionOn) {
 				if (request.setting == "blacklistuserstoggle" || request.setting == "blacklistusers") {
@@ -21624,7 +21605,7 @@ const patterns = {
 		type: "chatCommand"
 	},
 	timedMessage: {
-		prefixes: ["timemessageevent", "timemessagecommand", "timemessageinterval", "timemessageoffset"],
+		prefixes: ["timemessageevent", "timemessagecommand", "timemessageinterval", "timemessageoffset", "timemessagerepeat", "timemessageplatforms", "timemessageyoutube", "timemessagetwitch", "timemessagekick"],
 		type: "timedMessage"
 	},
 	midiCommand: {

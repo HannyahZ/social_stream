@@ -2229,6 +2229,16 @@ details.wrapper[open] > .collapsible-text {
   margin-bottom: 12px;
 }
 
+/* The platform switches of a timed message show only when they are in use, and the hint only when none is on. */
+.timed-message-platforms,
+.timed-message-platforms:has(input:checked) small {
+  display: none;
+}
+
+.event-container:has(option[value="selected"]:checked) .timed-message-platforms {
+  display: block;
+}
+
 /* ARC browser modal style */
 .arc-modal {
   position: fixed;

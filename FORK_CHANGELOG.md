@@ -2,6 +2,11 @@
 
 This fork has its own version, shown next to the original's. It is the number after `fork` in `version_name` in `manifest.json`. The original's `version` stays as it is, because its update checks compare it.
 
+## 1.1.0 (based on 3.51.1)
+
+- Timed messages: send each one only a set number of times, then stop.
+- Timed messages: choose where each one is sent: every open chat, or any mix of YouTube, Twitch and Kick.
+
 ## 1.0.0 (based on 3.51.1)
 
 - Turn off thinking for Custom API models.
