@@ -282,7 +282,7 @@ const SETTINGS_DEFINITIONS = Object.freeze({
   "voiceTalkMode": {
     type: "option",
     category: "chat_bot",
-    description: "How the talk button works. Blank: press to start, then pause or press again to send. hold: hold it while talking and let go to send."
+    description: "How the talk button works. Blank: press to start, then press again to send. Pauses do not end the message. hold: hold it while talking and let go to send."
   },
   "voiceTalkPlatforms": {
     type: "option",

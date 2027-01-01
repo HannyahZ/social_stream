@@ -209,7 +209,7 @@ Category key: `chat_bot`. Settings: 29.
 | `voiceTalkEnabled` | boolean | Desktop app only. Press a button, say something, and the chat bot replies. Speech is turned into text on this PC, in English. |
 | `voiceTalkKey` | text | Button that starts and ends a spoken message, such as F8 or Control+Shift+L. |
 | `voiceTalkMicrophone` | option | Name of the microphone for spoken messages. Blank uses the Windows default. |
-| `voiceTalkMode` | option | Blank: press to start, then pause or press again to send. `hold`: hold while talking and let go to send. |
+| `voiceTalkMode` | option | Blank: press to start, then press again to send. Pauses do not end the message. `hold`: hold while talking and let go to send. |
 | `voiceTalkPlatforms` | option | Where replies to the talk button are posted. Blank: every open chat. selected: only the platforms turned on below. Viewers are still answered in their own chat. |
 | `voiceTalkYoutube` | boolean | Post replies to the talk button in YouTube chats, when voiceTalkPlatforms is selected. |
 | `voiceTalkTwitch` | boolean | Post replies to the talk button in Twitch chats, when voiceTalkPlatforms is selected. |

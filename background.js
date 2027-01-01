@@ -18306,6 +18306,8 @@ async function handleVoiceTalkEvent(event) {
 	if (!event || event.phase !== "text" || !event.text) return;
 	const report = message => window.ninjafy.voiceTalk("report", message).catch(() => {});
 	if (!isExtensionOn || !getSettingFlag("voiceTalkEnabled")) return report("");
+	// Long messages are cut in the status only, so the outcome still fits.
+	const said = event.text.length > 120 ? event.text.slice(0, 120).trim() + "..." : event.text;
 
 	if (!event.privately) {
 		if (!isAiChatbotEnabled()) return report("Turn on the LLM AI chat bot in Chat Bot - Primary first.");
@@ -18314,26 +18316,26 @@ async function handleVoiceTalkEvent(event) {
 		if (settings.voiceTalkPlatforms?.optionsetting === "selected" && !settings.ollamaoverlayonly) {
 			const names = list => list.map(platform => VOICE_TALK_PLATFORMS[platform][1]).join(", ");
 			const chosen = Object.keys(VOICE_TALK_PLATFORMS).filter(platform => getSettingFlag(VOICE_TALK_PLATFORMS[platform][0]));
-			if (!chosen.length) return report(`You said: ${event.text}\nChoose at least one platform for voice replies.`);
+			if (!chosen.length) return report(`You said: ${said}\nChoose at least one platform for voice replies.`);
 			const open = (await getPostableChatTypes()).map(normalizeConfiguredUserSourceType);
 			platforms = chosen.filter(platform => open.includes(platform));
-			if (!platforms.length) return report(`You said: ${event.text}\nNothing was sent, because no chat is open for: ${names(chosen)}.`);
+			if (!platforms.length) return report(`You said: ${said}\nNothing was sent, because no chat is open for: ${names(chosen)}.`);
 			sentTo = " to " + names(platforms);
 		}
 		const { reply, posted } = await answerVoiceTalk(event.text, false, platforms);
-		if (posted === false) return report(`You said: ${event.text}\nThe reply was not posted, because no open chat could take it: ${reply}`);
-		return report(reply ? `You said: ${event.text}\nReply sent${sentTo}: ${reply}` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
+		if (posted === false) return report(`You said: ${said}\nThe reply was not posted, because no open chat could take it: ${reply}`);
+		return report(reply ? `You said: ${said}\nReply sent${sentTo}: ${reply}` : `You said: ${said}\nThe AI did not answer. Check that it is running.`);
 	}
 
 	if (!settings.allowChatBot) return report('Turn on "Enable private chat bot option" in Chat Bot - Private Interface first.');
 	const target = "voice-" + Date.now() + "-" + event.id;
 	// The page shows the speech as the host's message and waits for the reply with the same target.
 	const shown = await sendTargetP2P({ chatbotVoice: { value: event.text, target } }, "chatbot", { retry: false });
-	if (!shown) return report(`You said: ${event.text}\nOpen the private chat page to see the reply.`);
+	if (!shown) return report(`You said: ${said}\nOpen the private chat page to see the reply.`);
 	const { reply } = await answerVoiceTalk(event.text, true);
 	const value = reply || JSON.stringify({ error: { message: "The AI did not answer. Check that it is running." } });
 	sendTargetP2P({ chatbotResponse: { value, target } }, "chatbot", { retry: false });
-	report(reply ? `You said: ${event.text}\nThe reply is on the private chat page.` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
+	report(reply ? `You said: ${said}\nThe reply is on the private chat page.` : `You said: ${said}\nThe AI did not answer. Check that it is running.`);
 }
 
 function startVoiceTalk() {
