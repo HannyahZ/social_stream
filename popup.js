@@ -8645,7 +8645,7 @@ function getVoiceTalkKey(event) {
 	else if ((code >= 48 && code <= 57) || (code >= 65 && code <= 90)) key = String.fromCharCode(code);
 	else key = named[code] || "";
 	if (!key) return null;
-	// The chosen button stops working in every other program, so typing keys need Ctrl or Alt.
+	// The button works in every program, so typing keys need Ctrl or Alt.
 	const typing = /^(?:[A-Z0-9]|Space|Tab|Left|Right|Up|Down|Delete)$/.test(key);
 	if (typing && !event.ctrlKey && !event.altKey) return null;
 	return (event.ctrlKey ? "Control+" : "") + (event.altKey ? "Alt+" : "") + (event.shiftKey ? "Shift+" : "") + key;
