@@ -191,7 +191,7 @@ Category key: `configure_llm_api`. Settings: 37.
 
 ## Chat bot
 
-Category key: `chat_bot`. Settings: 24.
+Category key: `chat_bot`. Settings: 25.
 
 | Key | Type | Short Description |
 | --- | --- | --- |
@@ -209,6 +209,7 @@ Category key: `chat_bot`. Settings: 24.
 | `voiceTalkEnabled` | boolean | Desktop app only. Press a button, say something, and the chat bot replies. Speech is turned into text on this PC, in English. |
 | `voiceTalkKey` | text | Button that starts and ends a spoken message, such as F8 or Control+Shift+L. |
 | `voiceTalkMicrophone` | option | Name of the microphone for spoken messages. Blank uses the Windows default. |
+| `voiceTalkMode` | option | Blank: press to start, then pause or press again to send. `hold`: hold while talking and let go to send. |
 | `voiceTalkPrivate` | boolean | Show replies to spoken messages on the private chat page only, for testing. |
 | `includeBotResponses` | boolean | Include the bot's own replies to user in chat history. This can confuse an LLM, so avoid it. |
 | `llmsummary` | boolean | Include chat summaries with past context |

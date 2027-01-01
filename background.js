@@ -18286,6 +18286,7 @@ function syncVoiceTalk() {
 	const config = {
 		enabled: !!(isExtensionOn && getSettingFlag("voiceTalkEnabled")),
 		key: settings.voiceTalkKey?.textsetting || "",
+		hold: settings.voiceTalkMode?.optionsetting === "hold",
 		microphone: settings.voiceTalkMicrophone?.optionsetting || "",
 		// Helps the speech recognition spell the bot's name.
 		hint: settings.ollamabotname?.textsetting || "",

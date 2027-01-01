@@ -279,6 +279,11 @@ const SETTINGS_DEFINITIONS = Object.freeze({
     category: "chat_bot",
     description: "Name of the microphone used for spoken messages to the chat bot. Blank uses the Windows default."
   },
+  "voiceTalkMode": {
+    type: "option",
+    category: "chat_bot",
+    description: "How the talk button works. Blank: press to start, then pause or press again to send. hold: hold it while talking and let go to send."
+  },
   "voiceTalkPrivate": {
     type: "boolean",
     category: "chat_bot",
