@@ -4663,7 +4663,8 @@ function getVoiceTalkMemory() {
 
 // Speech from the talk button. It goes through the Primary bot like a chat message, so its prompt and
 // reply settings apply, but the host asked for it: it always gets a reply, without trigger words or waiting.
-// "private" returns the reply for the private chat page and posts nothing. Returns the reply, or "".
+// "private" returns the reply for the private chat page and posts nothing. Returns the reply, or "", and
+// whether it was posted in a chat.
 async function answerVoiceTalk(text, privately = false) {
     const data = {
         chatname: "Streamer",
@@ -4675,9 +4676,9 @@ async function answerVoiceTalk(text, privately = false) {
         voiceTalk: privately ? "private" : "chat"
     };
     const reply = await processMessageWithOllama(data);
-    if (typeof reply !== "string" || !reply) return "";
+    if (typeof reply !== "string" || !reply) return { reply: "" };
     voiceTalkTurns.push({ said: text, reply, at: Date.now() });
-    return reply;
+    return { reply, posted: data.posted };
 }
 
 async function processMessageWithOllama(data, idx=null, queuedEntry=null) { 
@@ -4880,12 +4881,14 @@ async function processMessageWithOllama(data, idx=null, queuedEntry=null) {
           if (mention && !alreadyMentioned) replyText = mention + ' ' + replyText;
         }
         const msg = {
-          tid: data.tid,
+          // false means every chat. An undefined tid would match none.
+          tid: data.voiceTalk ? false : data.tid,
           response: settings.noollamabotname ? replyText : (botname + ": " + replyText),
           bot: true
         };
         if (youtubeReplyVideoId !== undefined) msg.youtubeReplyVideoId = youtubeReplyVideoId;
-        sendMessageToTabs(msg);
+        const sent = sendMessageToTabs(msg);
+        if (data.voiceTalk) data.posted = await sent;
         if (data.tid) lastResponseTime[data.tid] = Date.now();
         lastSentMessage = response;
       }

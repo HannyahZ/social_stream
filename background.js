@@ -18308,7 +18308,8 @@ async function handleVoiceTalkEvent(event) {
 	if (!event.privately) {
 		if (!isAiChatbotEnabled()) return report("Turn on the LLM AI chat bot in Chat Bot - Primary first.");
 		if (settings.disablehost && !settings.ollamaoverlayonly) return report("Sending messages to chat is turned off, so the bot can't reply there.");
-		const reply = await answerVoiceTalk(event.text);
+		const { reply, posted } = await answerVoiceTalk(event.text);
+		if (posted === false) return report(`You said: ${event.text}\nThe reply was not posted, because no open chat could take it: ${reply}`);
 		return report(reply ? `You said: ${event.text}\nReply sent: ${reply}` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
 	}
 
@@ -18317,7 +18318,7 @@ async function handleVoiceTalkEvent(event) {
 	// The page shows the speech as the host's message and waits for the reply with the same target.
 	const shown = await sendTargetP2P({ chatbotVoice: { value: event.text, target } }, "chatbot", { retry: false });
 	if (!shown) return report(`You said: ${event.text}\nOpen the private chat page to see the reply.`);
-	const reply = await answerVoiceTalk(event.text, true);
+	const { reply } = await answerVoiceTalk(event.text, true);
 	const value = reply || JSON.stringify({ error: { message: "The AI did not answer. Check that it is running." } });
 	sendTargetP2P({ chatbotResponse: { value, target } }, "chatbot", { retry: false });
 	report(reply ? `You said: ${event.text}\nThe reply is on the private chat page.` : `You said: ${event.text}\nThe AI did not answer. Check that it is running.`);
